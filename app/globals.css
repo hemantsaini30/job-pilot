@@ -65,6 +65,12 @@
   --color-linkedin-light: #dce6f1;
   --color-linkedin-foreground: #ffffff;
 
+  /* Google brand, for the sign-in button logo */
+  --color-google-blue: #4285f4;
+  --color-google-green: #34a853;
+  --color-google-yellow: #fbbc05;
+  --color-google-red: #ea4335;
+
   /* Dark overlays */
   --color-overlay: #111827;
   --color-overlay-dark: #131316;
@@ -121,6 +127,19 @@
     radial-gradient(12% 22% at 54% 100%, var(--color-glow-blue), transparent),
     radial-gradient(20% 30% at 15% 100%, var(--color-glow-pink), transparent),
     radial-gradient(26% 38% at 70% 100%, var(--color-glow-pink), transparent);
+}
+
+/* Fuller version of the wash for the login page, which has nothing else around its card */
+@utility bg-glow-auth {
+  background-image:
+    radial-gradient(22% 60% at 9% 28%, var(--color-glow-pink) 20%, transparent),
+    radial-gradient(30% 45% at 45% 0%, var(--color-glow-blue) 20%, transparent),
+    radial-gradient(18% 36% at 70% 0%, var(--color-glow-pink) 30%, transparent),
+    radial-gradient(34% 75% at 100% 18%, var(--color-glow-blue) 45%, transparent),
+    radial-gradient(26% 50% at 100% 85%, var(--color-glow-pink) 30%, transparent),
+    radial-gradient(34% 45% at 52% 100%, var(--color-glow-blue), transparent),
+    radial-gradient(28% 50% at 18% 100%, var(--color-glow-pink), transparent),
+    radial-gradient(24% 40% at 78% 100%, var(--color-glow-pink), transparent);
 }
 
 /* Diagonal hatching used on the spacer bands between homepage sections */

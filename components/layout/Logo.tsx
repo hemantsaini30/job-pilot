@@ -1,14 +1,22 @@
 import Image from "next/image";
 import Link from "next/link";
 
-export function Logo() {
+const SIZES = {
+  default: { width: 124, height: 42 },
+  large: { width: 148, height: 50 },
+};
+
+type Props = {
+  size?: keyof typeof SIZES;
+};
+
+export function Logo({ size = "default" }: Props) {
   return (
     <Link href="/" className="flex w-fit">
       <Image
         src="/logo.png"
         alt="JobPilot"
-        width={124}
-        height={42}
+        {...SIZES[size]}
         loading="eager"
         unoptimized
       />

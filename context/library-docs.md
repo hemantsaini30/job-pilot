@@ -49,10 +49,13 @@ export const supabase = createBrowserClient(
 ```typescript
 // lib/supabase-server.ts — server context only
 import { createServerClient } from "@supabase/ssr";
+import { io } from "next/cache";
 import { cookies } from "next/headers";
 
 export const createSupabaseServer = async () => {
   const cookieStore = await cookies();
+  // The client reads the clock as soon as it is created, which is not allowed while prerendering
+  await io();
   return createServerClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
     process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!,
@@ -82,6 +85,7 @@ export const createSupabaseServer = async () => {
 - Never use server client in browser context
 - Create a new server client for every request — never store it in a module variable
 - `cacheComponents` is on — anything that reads cookies must render inside `<Suspense>`
+- Keep the `await io()`. Without it a signed-in page logs a `Date.now()` prerender error, which the build and signed-out testing do not show
 
 ---
 
@@ -104,7 +108,7 @@ export const config = {
 ```
 
 ```typescript
-// lib/supabase-proxy.ts
+// lib/supabase-proxy.ts — the file also sends signed-in visitors from /login to /dashboard
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
@@ -140,6 +144,11 @@ export async function updateSession(
   // Nothing may run between createServerClient and getClaims, or users get signed out at random
   const { data } = await supabase.auth.getClaims();
 
+  // Redirecting a Server Action breaks it, so actions check the user themselves
+  if (request.method === "POST" && request.headers.has("next-action")) {
+    return response;
+  }
+
   const isProtected = PROTECTED_ROUTES.some((route) =>
     request.nextUrl.pathname.startsWith(route),
   );
@@ -151,6 +160,11 @@ export async function updateSession(
     response.cookies
       .getAll()
       .forEach((cookie) => redirectResponse.cookies.set(cookie));
+    // Stops a CDN caching a response that carries session cookies
+    ["Cache-Control", "Expires", "Pragma"].forEach((header) => {
+      const value = response.headers.get(header);
+      if (value) redirectResponse.headers.set(header, value);
+    });
     return redirectResponse;
   }
 

@@ -7,8 +7,8 @@ Update this file after every completed feature. Any AI agent reading this should
 ## Current Status
 
 **Phase:** 1 — Foundation
-**Last completed:** 01 Homepage
-**Next:** 02 Auth
+**Last completed:** 02 Auth (sign-in confirmed by the user)
+**Next:** 03 PostHog Initialization
 
 ---
 
@@ -17,7 +17,7 @@ Update this file after every completed feature. Any AI agent reading this should
 ### Phase 1 — Foundation
 
 - [x] 01 Homepage
-- [ ] 02 Auth
+- [x] 02 Auth
 - [ ] 03 PostHog Initialization
 - [ ] 04 Database Schema
 
@@ -55,6 +55,9 @@ Update this file after every completed feature. Any AI agent reading this should
 - A base style makes `border-border` the default border color, since Tailwind v4 defaults to the text color.
 - Removed the unused dark mode block from `globals.css` — the design is light only.
 - Card shadow from `ui-tokens.md` is Tailwind's `shadow-sm`; card radius is `rounded-2xl`.
+- Signed-in visitors to `/login` are sent to `/dashboard` by the proxy, so the homepage links stay pointed at `/login` and the homepage stays static.
+- Sign out ends the session on the current device only.
+- There is no login design. `/login` follows `context/designs/login.png` (supplied by the user), except the sign-in half is centered vertically at their request. Its background is the `bg-glow-auth` utility. Added `--color-google-*` tokens for the Google logo.
 
 ---
 
@@ -63,6 +66,7 @@ Update this file after every completed feature. Any AI agent reading this should
 - Homepage follows `context/designs/landing-page.png`. Added homepage color tokens plus the `bg-glow` and `bg-hatch` utilities in `app/globals.css`.
 - Inter is loaded with the `opsz` axis so large headings match the design.
 - `next.config.ts` allows image quality 90 for the product screenshots.
-- Get Started, Start for free and Find Your First Match all link to `/login`. Feature 02 must send signed-in users to `/dashboard`.
-- `/login`, `/dashboard`, `/find-jobs`, `/profile`, `/privacy` and `/terms` are linked but not built yet.
+- `/dashboard` is a placeholder (email and Sign out) until feature 14. Move Sign out into the navbar when the first app page is built (05).
+- `/find-jobs`, `/profile`, `/privacy` and `/terms` are linked but not built yet.
+- Feature 04: users who signed in before `profiles` exists have no profile row, so it must cover them.
 - The design's copy and images mention pasting a job link, resume tailoring, cover letters and LinkedIn sources, which are out of scope. The testimonial is placeholder content. Review before launch.

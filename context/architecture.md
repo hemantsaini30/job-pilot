@@ -63,10 +63,16 @@
 │   ├── extractor.ts                       → GPT-4o job description extraction + structuring
 │   └── types.ts                           → Agent-specific TypeScript types
 ├── actions/
+│   ├── auth.ts                            → Sign out
 │   ├── profile.ts                         → Profile save + update
 │   └── jobs.ts                            → Job status updates
 ├── components/
 │   ├── ui/                                → shadcn/ui components only
+│   ├── auth/
+│   │   ├── LoginIntro.tsx
+│   │   ├── OAuthButtons.tsx
+│   │   ├── SignInError.tsx
+│   │   └── SignOutButton.tsx
 │   ├── layout/
 │   │   ├── Navbar.tsx
 │   │   └── Footer.tsx

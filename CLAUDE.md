@@ -22,7 +22,8 @@ traps that would cost time to rediscover. Edit or delete entries that are no lon
 - `landing-page.png` is a 4x export: divide its pixels by 4 to get CSS pixels. It is 1448 wide,
   including a 4px frame on each side of a 1440px page. Check the scale of the other designs first.
 - `logo.png` and the homepage images in `public/images/` are 4x with transparent padding and baked-in
-  shadows. Display them at a quarter of their file size and don't add another shadow.
+  shadows. Display them at a quarter of their file size and don't add another shadow. The exception is
+  the login page, whose design shows the logo at 148×50.
 - Compare screenshots side by side with the design, and check 390, 1024, 1280 and 1440px.
   Checking only 1440px missed the navbar touching the edges at 1280px.
 - Page gutter is `px-4 md:px-8 lg:px-12` around a `max-w-[1280px]` block. The navbar and page body
@@ -32,7 +33,13 @@ traps that would cost time to rediscover. Edit or delete entries that are no lon
 
 ## Technical notes
 
-- Checks: `npx tsc --noEmit`, `npx eslint app components`, `npm run build`.
+- Checks: `npx tsc --noEmit`, `npx eslint app components lib actions proxy.ts`, `npm run build`.
+- Signed-in pages can fail where signed-out ones and the build pass. To test them without touching the
+  hosted project, build with `NEXT_PUBLIC_SUPABASE_*` pointed at a small local fake auth server
+  (authorize, token, user, logout), then rebuild with the real settings.
+- The proxy must not redirect Server Action requests (the browser gets a full-page error), so every
+  action and protected page checks the user itself. In a Client Component that awaits an action, catch
+  network failures and call `unstable_rethrow` first so `redirect()` still works.
 - `next.config.ts` has `cacheComponents` and `partialPrefetching` on. Read the Next.js docs in
   `node_modules/next/dist/docs/` before writing data-fetching or request-time code.
 - `next/image`: `priority` is deprecated (use `preload` or `loading="eager"`). Only qualities 75 and
@@ -63,26 +70,22 @@ feature comes up.
 ## Check before relying on
 
 - Feature 17 needs a PostHog personal API key, which the environment variable list lacks.
-- No library skills (Supabase, Stagehand, Browserbase and so on) are installed, and neither are
-  `/imprint`, `/review`, `/recover` or `/remember`. Update `ui-registry.md` by hand; `/check` and
-  `/debug` are the nearest substitutes.
+- The Supabase skill (`supabase:supabase`), `/architect`, `/imprint`, `/review`, `/recover` and
+  `/remember` are available. No Stagehand or Browserbase skills are.
 
 ## Open items (as of 2026-12-25)
 
-- 2026-12-25: don't start auth (feature 02) until the user says so.
+- 2026-12-25: auth (feature 02) is built. The user confirmed real sign-in works.
 - Supabase project ref `ifkdnordneptgualxpwu`, changes made directly on the hosted project (no local
-  stack). `.env.local` has the URL and publishable key; `lib/supabase-client.ts` and
-  `lib/supabase-server.ts` exist, `proxy.ts` does not (comes with auth). Don't read `.env.local`.
+  stack). `.env.local` has the URL and publishable key. Don't read `.env.local`.
 - Linked and verified 2026-12-25 with a test `todos` table, since dropped. Keep both `todos`
   migration files so local history matches the hosted project.
 - Read hosted data with `npx supabase db query --remote --read-only "..."`.
-- 2026-12-25: Google and GitHub providers turned on (redirect `http://localhost:3000/callback`); a real
-  sign-in is untested. Secrets are in the git-ignored `.env`. `supabase/config.jsonc` declares only
+- 2026-12-25: Google and GitHub providers turned on (redirect `http://localhost:3000/callback`).
+  Secrets are in the git-ignored `.env`. `supabase/config.jsonc` declares only
   the settings we own, so don't replace it with the `supabase init` default before a push.
 - The user decided to stay on Supabase Auth, not Clerk, on the suggestion given.
 - Ask before anything changes the hosted project. `config push` can overwrite dashboard settings.
-- Homepage buttons link to `/login`. Signed-in users should go to `/dashboard` once auth exists.
 - Homepage copy and images advertise out-of-scope features, and the testimonial is placeholder.
   Review both before launch.
 - The last line of `.gitignore` is a chat prompt that appears to be pasted by accident.
-- The homepage work is not committed.
