@@ -118,7 +118,10 @@
 │   ├── posthog-logger.ts                  → PostHog Logs
 │   ├── posthog-server.ts                  → PostHog server client
 │   └── utils.ts                           → Shared utility functions
+├── supabase/
+│   └── migrations/                        → Database schema, one SQL file per change
 └── types/
+    ├── database.ts                        → Generated from the hosted schema, never edited by hand
     └── index.ts                           → Global TypeScript types
 ```
 
@@ -209,6 +212,11 @@ File path saved to profiles table
 
 ## Supabase Database Schema
 
+Defined in `supabase/migrations/`. Every table has row level security limiting rows to their owner.
+Fixed-choice text columns and `match_score` have check constraints, so other values are rejected. A
+profile row is created by a trigger when a user signs up. Completion percentage and missing fields are
+not stored; calculate them from the row.
+
 ### `profiles`
 
 | Column              | Type        | Notes                                        |
@@ -224,7 +232,7 @@ File path saved to profiles table
 | skills              | text[]      | Array of skill tags                          |
 | industries          | text[]      | Industries worked in                         |
 | work_experience     | jsonb       | Array of up to 3 roles                       |
-| education           | jsonb       | Degree, field, institution, year             |
+| education           | jsonb       | One object: degree, field, institution, year |
 | job_titles_seeking  | text[]      | Roles they want                              |
 | remote_preference   | text        | remote / onsite / hybrid / any               |
 | preferred_locations | text[]      | Optional preferred locations                 |
@@ -259,13 +267,14 @@ File path saved to profiles table
 | run_id             | uuid        | References agent_runs — null if from URL input |
 | user_id            | uuid        | References profiles                            |
 | source             | text        | search / url                                   |
+| external_id        | text        | Adzuna job id — unique per user                |
 | source_url         | text        | Original job listing URL                       |
 | external_apply_url | text        | Direct company apply URL                       |
 | title              | text        |                                                |
 | company            | text        |                                                |
 | location           | text        |                                                |
 | salary             | text        | If available                                   |
-| job_type           | text        | fulltime / parttime / contract                 |
+| job_type           | text        | fulltime / parttime / contract, or null        |
 | about_role         | text        | 2-3 sentence summary                           |
 | responsibilities   | text[]      | Bullet points                                  |
 | requirements       | text[]      | Bullet points                                  |
@@ -277,6 +286,7 @@ File path saved to profiles table
 | matched_skills     | text[]      | Skills user has that match                     |
 | missing_skills     | text[]      | Skills user lacks                              |
 | company_research   | jsonb       | Company dossier from research agent            |
+| company_researched_at | timestamptz | Set together with company_research          |
 | found_at           | timestamptz |                                                |
 
 ### `agent_logs`

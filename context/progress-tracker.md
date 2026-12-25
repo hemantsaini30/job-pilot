@@ -6,9 +6,9 @@ Update this file after every completed feature. Any AI agent reading this should
 
 ## Current Status
 
-**Phase:** 1 — Foundation
-**Last completed:** 03 PostHog Initialization
-**Next:** 04 Database Schema
+**Phase:** 2 — Profile Page
+**Last completed:** 04 Database Schema
+**Next:** 05 Profile Page — Full UI
 
 ---
 
@@ -19,7 +19,7 @@ Update this file after every completed feature. Any AI agent reading this should
 - [x] 01 Homepage
 - [x] 02 Auth
 - [x] 03 PostHog Initialization
-- [ ] 04 Database Schema
+- [x] 04 Database Schema
 
 ### Phase 2 — Profile Page
 
@@ -61,6 +61,10 @@ Update this file after every completed feature. Any AI agent reading this should
 - `identify` runs on the dashboard (sign-in finishes on the server) and sends email and name as person properties.
 - PostHog needs both the key and a full `https://` host; there is no default host. Analytics never throws into or delays a request.
 - Feature 03 was verified against a local stand-in, not yet seen in the PostHog project (844793).
+- Schema is one migration, applied to the hosted project on 2026-12-25. A trigger on `auth.users` creates each profile, and existing users were backfilled.
+- Added `jobs.external_id` (unique per user, stops a repeat search saving duplicates) and `jobs.company_researched_at` (for Recent Activity).
+- Completion percentage and missing fields are calculated, not stored.
+- The sign-up trigger passed against a local stand-in only. Confirm with the next brand new account.
 - The four product events (`job_search_started`, `job_found`, `profile_completed`, `company_researched`) are added with their features (06, 10, 13).
 - There is no login design. `/login` follows `context/designs/login.png` (supplied by the user), except the sign-in half is centered vertically at their request. Its background is the `bg-glow-auth` utility. Added `--color-google-*` tokens for the Google logo.
 
@@ -73,5 +77,4 @@ Update this file after every completed feature. Any AI agent reading this should
 - `next.config.ts` allows image quality 90 for the product screenshots.
 - `/dashboard` is a placeholder (email and Sign out) until feature 14. Move Sign out into the navbar when the first app page is built (05).
 - `/find-jobs`, `/profile`, `/privacy` and `/terms` are linked but not built yet.
-- Feature 04: users who signed in before `profiles` exists have no profile row, so it must cover them.
 - The design's copy and images mention pasting a job link, resume tailoring, cover letters and LinkedIn sources, which are out of scope. The testimonial is placeholder content. Review before launch.

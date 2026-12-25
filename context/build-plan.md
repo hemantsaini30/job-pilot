@@ -70,7 +70,7 @@ All Supabase tables and storage bucket created before any data is written.
 - Create `profiles` table with all columns from architecture.md
 - Create `agent_runs` table
 - Create `jobs` table with all columns including:
-  - tailored fields
+  - external_id and company_researched_at
   - company_research jsonb column
   - source values: 'search' | 'url'
 - Create `agent_logs` table
@@ -110,7 +110,7 @@ Wire profile form to Supabase DB.
 - Resume PDF uploaded to Supabase Storage at resumes/{user_id}/resume.pdf with upsert: true
 - resume_pdf_path saved to profiles table after upload
 - is_complete set to true when all required fields are filled
-- Completion percentage and missing fields calculated and saved
+- Completion percentage and missing fields calculated from the row, not stored
 - Form pre-fills with existing data on return visits
 - revalidatePath('/profile') called after save
 
@@ -366,7 +366,7 @@ Temperature: 0.4
 }
 ```
 
-- Save complete dossier to jobs.company_research jsonb column
+- Save complete dossier to jobs.company_research jsonb column, with company_researched_at
 - Always return a dossier — never fail silently. If browser research failed, GPT-4o synthesizes from job description and profile alone.
   **PostHog event:** `company_researched` — { userId, jobId, company }
 
@@ -423,7 +423,7 @@ Wire recent activity list to real Supabase DB data for current user.
 
 - Query agent_runs table — most recent runs for current user
 - Query jobs table — most recent company research entries for current user
-- Merge and sort all by created_at descending — take last 5-10 entries
+- Merge and sort runs by started_at and research by company_researched_at, newest first — take last 5-10 entries
 - Format each into human readable string:
   - agent_run completed → "Found X jobs for [jobTitle] — [time ago]"
   - company_research populated → "Researched [company] — [time ago]"

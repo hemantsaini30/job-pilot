@@ -89,7 +89,12 @@ feature comes up.
   stack). `.env.local` has the URL and publishable key. Don't read `.env.local`.
 - Linked and verified 2026-12-25 with a test `todos` table, since dropped. Keep both `todos`
   migration files so local history matches the hosted project.
-- Read hosted data with `npx supabase db query --remote --read-only "..."`.
+- Read hosted data with `npx supabase db query --remote --read-only "..."`. Keep the SQL on one line:
+  on Windows `npx` cuts it at the first line break and returns an empty row without an error.
+- The read-only role sees no grants in `information_schema`; check them with `has_table_privilege()`.
+- CLI 3 targets the local stack unless `--remote` is passed. `db push --remote` also needs `--yes`.
+- To test a migration first, apply it to a throwaway `postgres:16` container (already pulled) with
+  stand-ins for `auth` and `storage`.
 - 2026-12-25: Google and GitHub providers turned on (redirect `http://localhost:3000/callback`).
   Secrets are in the git-ignored `.env`. `supabase/config.jsonc` declares only
   the settings we own, so don't replace it with the `supabase init` default before a push.

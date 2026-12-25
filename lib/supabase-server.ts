@@ -3,11 +3,13 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { io } from "next/cache";
 import { cookies } from "next/headers";
 
-export const createSupabaseServer = async (): Promise<SupabaseClient> => {
+import type { Database } from "@/types/database";
+
+export const createSupabaseServer = async (): Promise<SupabaseClient<Database>> => {
   const cookieStore = await cookies();
   // The client reads the clock as soon as it is created, which is not allowed while prerendering
   await io();
-  return createServerClient(
+  return createServerClient<Database>(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
     process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!,
     {

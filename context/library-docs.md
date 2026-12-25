@@ -39,8 +39,9 @@ Two separate instances — never mix them:
 ```typescript
 // lib/supabase-client.ts — browser context only
 import { createBrowserClient } from "@supabase/ssr";
+import type { Database } from "@/types/database";
 
-export const supabase = createBrowserClient(
+export const supabase = createBrowserClient<Database>(
   process.env.NEXT_PUBLIC_SUPABASE_URL!,
   process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!,
 );
@@ -51,12 +52,13 @@ export const supabase = createBrowserClient(
 import { createServerClient } from "@supabase/ssr";
 import { io } from "next/cache";
 import { cookies } from "next/headers";
+import type { Database } from "@/types/database";
 
 export const createSupabaseServer = async () => {
   const cookieStore = await cookies();
   // The client reads the clock as soon as it is created, which is not allowed while prerendering
   await io();
-  return createServerClient(
+  return createServerClient<Database>(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
     process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!,
     {
@@ -243,7 +245,10 @@ const { data, error } = await supabase
 // Update
 const { error } = await supabase
   .from("jobs")
-  .update({ company_research: dossier })
+  .update({
+    company_research: dossier,
+    company_researched_at: new Date().toISOString(), // required with the dossier
+  })
   .eq("id", jobId)
   .eq("user_id", userId); // always scope to user
 ```
@@ -253,6 +258,16 @@ const { error } = await supabase
 - Always scope queries to `user_id` — never query without user filter
 - Always handle the `error` return — never assume success
 - Use `.single()` when expecting exactly one row
+- After a migration, regenerate the types: `npx supabase gen types --lang typescript --remote --schema public > types/database.ts` (from Git Bash, so no BOM is added)
+
+Saving search results — a listing the user already has is skipped, keeping its research:
+
+```typescript
+const { data, error } = await supabase
+  .from("jobs")
+  .upsert(jobRecords, { onConflict: "user_id,external_id", ignoreDuplicates: true })
+  .select(); // returns only the newly saved rows
+```
 
 ---
 
@@ -383,6 +398,7 @@ type AdzunaJob = {
   salary_max?: number;
   salary_is_predicted: "0" | "1"; // "1" means salary is estimated
   contract_type?: string;
+  contract_time?: string;
   created: string; // ISO date string
   category: { tag: string; label: string };
 };
@@ -391,11 +407,21 @@ type AdzunaJob = {
 ### Saving Jobs to DB
 
 ```typescript
+// The column accepts only these values or null. Adzuna sends "permanent" / "contract" in
+// contract_type and "full_time" / "part_time" in contract_time
+function toJobType(job: AdzunaJob): "fulltime" | "parttime" | "contract" | null {
+  if (job.contract_type === "contract") return "contract";
+  if (job.contract_time === "part_time") return "parttime";
+  if (job.contract_time === "full_time") return "fulltime";
+  return null;
+}
+
 // Map Adzuna result to jobs table
 const jobRecord = {
   user_id: userId,
   run_id: runId,
   source: "search", // always 'search' for Adzuna jobs
+  external_id: job.id,
   source_url: job.redirect_url,
   external_apply_url: job.redirect_url,
   title: job.title,
@@ -404,7 +430,7 @@ const jobRecord = {
   salary: job.salary_min
     ? `$${Math.round(job.salary_min / 1000)}k - $${Math.round(job.salary_max! / 1000)}k`
     : null,
-  job_type: job.contract_type || "fulltime",
+  job_type: toJobType(job),
   about_role: job.description, // Adzuna returns snippet — used as description
   match_score: scoredJob.matchScore,
   match_reason: scoredJob.matchReason,
@@ -614,7 +640,7 @@ ${JSON.stringify(companyResearch)}
 JOB POSTING:
 Title: ${job.title}
 Company: ${job.company}
-Description: ${job.description}
+Description: ${job.about_role}
 Matched skills (already computed): ${job.matched_skills.join(", ")}
 Missing skills (already computed): ${job.missing_skills.join(", ")}
 
