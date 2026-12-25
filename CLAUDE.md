@@ -16,6 +16,9 @@ traps that would cost time to rediscover. Edit or delete entries that are no lon
 
 - Build UI exactly as shown in `context/designs/*.png`, using the images in `public/`.
 - Keep a visible gap between content and the screen edges at every width.
+- 2026-12-25: never commit or push directly to `main`. Commit to `dev`, open a pull request, check
+  for conflicts, and merge only if there are none. The steps are in `.claude/commands/dev-pr.md`
+  (`/dev-pr`); follow them when asked to commit or push.
 
 ## UI workflow that worked
 
