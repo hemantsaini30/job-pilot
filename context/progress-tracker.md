@@ -1,0 +1,68 @@
+# Progress Tracker
+
+Update this file after every completed feature. Any AI agent reading this should immediately know what is done, what is in progress, and what is next.
+
+---
+
+## Current Status
+
+**Phase:** 1 — Foundation
+**Last completed:** 01 Homepage
+**Next:** 02 Auth
+
+---
+
+## Progress
+
+### Phase 1 — Foundation
+
+- [x] 01 Homepage
+- [ ] 02 Auth
+- [ ] 03 PostHog Initialization
+- [ ] 04 Database Schema
+
+### Phase 2 — Profile Page
+
+- [ ] 05 Profile Page — Full UI
+- [ ] 06 Profile Save Logic
+- [ ] 07 AI Profile Extraction from Resume
+- [ ] 08 Resume PDF Generation from Profile
+
+### Phase 3 — Find Jobs Page
+
+- [ ] 09 Find Jobs Page — Full UI
+- [ ] 10 Adzuna Job Discovery
+- [ ] 11 Filter + Sort + Pagination
+
+### Phase 4 — Job Details Page
+
+- [ ] 12 Job Details Page — Full UI
+- [ ] 13 Company Research Agent
+
+### Phase 5 — Dashboard
+
+- [ ] 14 Dashboard Page — Full UI
+- [ ] 15 Stats Bar — Real Data
+- [ ] 16 Recent Activity — Real Data
+- [ ] 17 Analytics Charts — PostHog Data
+
+---
+
+## Decisions Made During Build
+
+- Design tokens are set up in `app/globals.css` (Tailwind 4.3.3, `@tailwindcss/turbopack` loader, no PostCSS config). Inter is loaded in `app/layout.tsx` as `--font-sans`.
+- Added two tokens not listed in `ui-tokens.md`: `--color-logo-end` (#4A2EC5) and `--color-chart-axis` (#9CA3AF).
+- A base style makes `border-border` the default border color, since Tailwind v4 defaults to the text color.
+- Removed the unused dark mode block from `globals.css` — the design is light only.
+- Card shadow from `ui-tokens.md` is Tailwind's `shadow-sm`; card radius is `rounded-2xl`.
+
+---
+
+## Notes
+
+- Homepage follows `context/designs/landing-page.png`. Added homepage color tokens plus the `bg-glow` and `bg-hatch` utilities in `app/globals.css`.
+- Inter is loaded with the `opsz` axis so large headings match the design.
+- `next.config.ts` allows image quality 90 for the product screenshots.
+- Get Started, Start for free and Find Your First Match all link to `/login`. Feature 02 must send signed-in users to `/dashboard`.
+- `/login`, `/dashboard`, `/find-jobs`, `/profile`, `/privacy` and `/terms` are linked but not built yet.
+- The design's copy and images mention pasting a job link, resume tailoring, cover letters and LinkedIn sources, which are out of scope. The testimonial is placeholder content. Review before launch.

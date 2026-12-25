@@ -1,0 +1,76 @@
+@AGENTS.md
+
+# JobPilot: working memory
+
+AGENTS.md (imported above) holds the rules and reading order. The `context/` files hold the specs.
+This file records what those don't: what was learned while building. Feature status lives in
+[context/progress-tracker.md](context/progress-tracker.md) and component classes in
+[context/ui-registry.md](context/ui-registry.md), so don't copy either here.
+
+## Maintaining this file
+
+Update it at the end of each feature or significant session. Add decisions, user preferences and
+traps that would cost time to rediscover. Edit or delete entries that are no longer true. Keep it short.
+
+## How the user wants work done
+
+- Build UI exactly as shown in `context/designs/*.png`, using the images in `public/`.
+- Keep a visible gap between content and the screen edges at every width.
+
+## UI workflow that worked
+
+- `landing-page.png` is a 4x export: divide its pixels by 4 to get CSS pixels. It is 1448 wide,
+  including a 4px frame on each side of a 1440px page. Check the scale of the other designs first.
+- `logo.png` and the homepage images in `public/images/` are 4x with transparent padding and baked-in
+  shadows. Display them at a quarter of their file size and don't add another shadow.
+- Compare screenshots side by side with the design, and check 390, 1024, 1280 and 1440px.
+  Checking only 1440px missed the navbar touching the edges at 1280px.
+- Page gutter is `px-4 md:px-8 lg:px-12` around a `max-w-[1280px]` block. The navbar and page body
+  must use the same gutter so they stay aligned.
+- Forced line breaks that mimic the design use `min-[1376px]:block`; below that the columns are
+  too narrow for them.
+
+## Technical notes
+
+- Checks: `npx tsc --noEmit`, `npx eslint app components`, `npm run build`.
+- `next.config.ts` has `cacheComponents` and `partialPrefetching` on. Read the Next.js docs in
+  `node_modules/next/dist/docs/` before writing data-fetching or request-time code.
+- `next/image`: `priority` is deprecated (use `preload` or `loading="eager"`). Only qualities 75 and
+  90 are allowed.
+- Tailwind v4 runs through the `@tailwindcss/turbopack` loader. There is no PostCSS or Tailwind config.
+- `max()` with a percentage inside a `radial-gradient` radius made Chrome drop the whole background.
+  The build still passed, so check gradients visually.
+- Inter is loaded with the `opsz` axis, which the heading letter spacing was tuned against.
+
+## Backend: Supabase
+
+- 2026-12-25: the user replaced InsForge with Supabase because InsForge is closed to new signups.
+- With it, the specs now use `proxy.ts`, a private `resumes` bucket with signed URLs, and
+  `resume_pdf_path` (was `resume_pdf_url`).
+- New Supabase tables need explicit `grant`s as well as RLS, or queries fail with `42501`.
+
+## Proposed defaults for conflicts in the specs
+
+These were put to the user on 2026-12-25 and not explicitly confirmed. Confirm each one when its
+feature comes up.
+
+- Match score colors: follow `ui-tokens.md` (green from 70), not `ui-rules.md` (green from 80).
+- Dashboard: use "Jobs This Week" and "Company Research Activity" from the overview, not the cover
+  letter and resume tailoring items in the build plan.
+- Stagehand: follow `library-docs.md` over `architecture.md`, after checking the current API.
+
+## Check before relying on
+
+- Feature 17 needs a PostHog personal API key, which the environment variable list lacks.
+- No library skills (Supabase, Stagehand, Browserbase and so on) are installed, and neither are
+  `/imprint`, `/review`, `/recover` or `/remember`. Update `ui-registry.md` by hand; `/check` and
+  `/debug` are the nearest substitutes.
+
+## Open items (as of 2026-12-25)
+
+- No `.env.local` yet. Feature 02 needs the Supabase URL and publishable key.
+- Homepage buttons link to `/login`. Signed-in users should go to `/dashboard` once auth exists.
+- Homepage copy and images advertise out-of-scope features, and the testimonial is placeholder.
+  Review both before launch.
+- The last line of `.gitignore` is a chat prompt that appears to be pasted by accident.
+- The homepage work is not committed.
