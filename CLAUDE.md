@@ -47,7 +47,8 @@ traps that would cost time to rediscover. Edit or delete entries that are no lon
 - 2026-12-25: the user replaced InsForge with Supabase because InsForge is closed to new signups.
 - With it, the specs now use `proxy.ts`, a private `resumes` bucket with signed URLs, and
   `resume_pdf_path` (was `resume_pdf_url`).
-- New Supabase tables need explicit `grant`s as well as RLS, or queries fail with `42501`.
+- This project auto-grants new `public` tables to `anon` and `authenticated`, so enable RLS in the
+  same migration as every `create table`.
 
 ## Proposed defaults for conflicts in the specs
 
@@ -68,7 +69,18 @@ feature comes up.
 
 ## Open items (as of 2026-12-25)
 
-- No `.env.local` yet. Feature 02 needs the Supabase URL and publishable key.
+- 2026-12-25: don't start auth (feature 02) until the user says so.
+- Supabase project ref `ifkdnordneptgualxpwu`, changes made directly on the hosted project (no local
+  stack). `.env.local` has the URL and publishable key; `lib/supabase-client.ts` and
+  `lib/supabase-server.ts` exist, `proxy.ts` does not (comes with auth). Don't read `.env.local`.
+- Linked and verified 2026-12-25 with a test `todos` table, since dropped. Keep both `todos`
+  migration files so local history matches the hosted project.
+- Read hosted data with `npx supabase db query --remote --read-only "..."`.
+- 2026-12-25: Google and GitHub providers turned on (redirect `http://localhost:3000/callback`); a real
+  sign-in is untested. Secrets are in the git-ignored `.env`. `supabase/config.jsonc` declares only
+  the settings we own, so don't replace it with the `supabase init` default before a push.
+- The user decided to stay on Supabase Auth, not Clerk, on the suggestion given.
+- Ask before anything changes the hosted project. `config push` can overwrite dashboard settings.
 - Homepage buttons link to `/login`. Signed-in users should go to `/dashboard` once auth exists.
 - Homepage copy and images advertise out-of-scope features, and the testimonial is placeholder.
   Review both before launch.

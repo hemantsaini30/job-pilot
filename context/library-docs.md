@@ -244,9 +244,10 @@ const { error } = await supabase
 
 ### Tables: Grants + Row Level Security
 
-New Supabase tables are not exposed to `supabase-js` automatically. Every table needs a grant, row level security, and policies:
+This project's defaults give `anon` and `authenticated` full access to every new table in `public` (checked 2026-12-25), so row level security is the only protection. Every table needs it, plus policies, in the same migration that creates it. Keep the `revoke` and `grant` so access is explicit:
 
 ```sql
+revoke all on table public.jobs from anon;
 grant select, insert, update, delete on table public.jobs to authenticated;
 
 alter table public.jobs enable row level security;
@@ -258,8 +259,9 @@ create policy "jobs_own_rows" on public.jobs
 ```
 
 - Apply the same to `agent_runs` and `agent_logs`. `profiles` compares against `id` instead of `user_id`
+- Never leave a table without row level security
 - Never grant to `anon`
-- A missing grant returns error `42501`
+- A missing grant returns error `42501` (projects without the automatic defaults need the grant)
 
 ---
 
