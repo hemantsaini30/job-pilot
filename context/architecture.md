@@ -81,7 +81,9 @@
 │   │   ├── SignInError.tsx
 │   │   └── SignOutButton.tsx
 │   ├── layout/
-│   │   ├── Navbar.tsx
+│   │   ├── Navbar.tsx                 → Homepage navbar
+│   │   ├── AppNavbar.tsx              → Navbar on app pages
+│   │   ├── AppNavLinks.tsx
 │   │   └── Footer.tsx
 │   ├── homepage/
 │   │   ├── Hero.tsx
@@ -95,7 +97,9 @@
 │   │   ├── ProfileForm.tsx
 │   │   ├── ResumeUpload.tsx
 │   │   ├── ResumePreview.tsx
-│   │   └── CompletionIndicator.tsx
+│   │   ├── ConnectedAccounts.tsx
+│   │   ├── CompletionIndicator.tsx
+│   │   └── ...                        → Form section, field and tag input components
 │   ├── find-jobs/
 │   │   ├── SearchControls.tsx
 │   │   ├── JobsTable.tsx
@@ -117,6 +121,9 @@
 │   ├── posthog-config.ts                  → Reads and validates the PostHog settings
 │   ├── posthog-logger.ts                  → PostHog Logs
 │   ├── posthog-server.ts                  → PostHog server client
+│   ├── profile.ts                         → Profile form parsing, row mapping, completion
+│   ├── resume.ts                          → Resume bucket, path and size limit
+│   ├── resume-storage.ts                  → Browser upload of the resume PDF
 │   └── utils.ts                           → Shared utility functions
 ├── supabase/
 │   └── migrations/                        → Database schema, one SQL file per change
@@ -194,14 +201,29 @@ Page data revalidated
 
 ### Resume Operations (API Routes)
 
+Uploading — the file skips the server, because a Server Action only accepts 1MB:
+
 ```
-User uploads resume or clicks Generate
+User picks or drops a PDF
+        ↓
+lib/resume-storage.ts uploads it from the browser to the resumes bucket
+(the bucket enforces PDF, 5MB and the user's own folder)
+        ↓
+saveResumePath() in actions/profile.ts checks the file exists
+        ↓
+resume_pdf_path saved to profiles table
+```
+
+Generating and extracting:
+
+```
+User clicks Generate or Extract
         ↓
 API route in app/api/resume/
         ↓
 GPT-4o processes content
         ↓
-@react-pdf/renderer renders PDF buffer
+@react-pdf/renderer renders PDF buffer (Generate only)
         ↓
 New PDF uploaded to Supabase Storage
         ↓

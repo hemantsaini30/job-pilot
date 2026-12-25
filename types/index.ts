@@ -1,0 +1,44 @@
+export type WorkAuthorization = "citizen" | "permanent_resident" | "visa_required";
+
+export type ExperienceLevel = "junior" | "mid" | "senior" | "lead";
+
+export type RemotePreference = "remote" | "onsite" | "hybrid" | "any";
+
+export type WorkRole = {
+  companyName: string;
+  jobTitle: string;
+  /** YYYY-MM, the value of a month input */
+  startDate: string;
+  endDate: string;
+  isCurrent: boolean;
+  responsibilities: string;
+};
+
+export type Education = {
+  degree: string;
+  field: string;
+  institution: string;
+  year: string;
+};
+
+export type ProfileFormValues = {
+  fullName: string;
+  email: string;
+  phone: string;
+  location: string;
+  linkedinUrl: string;
+  portfolioUrl: string;
+  /** "" means not chosen yet, for this and the other two dropdown fields */
+  workAuthorization: WorkAuthorization | "";
+  currentTitle: string;
+  experienceLevel: ExperienceLevel | "";
+  yearsExperience: string;
+  skills: string[];
+  industries: string[];
+  workExperience: WorkRole[];
+  education: Education;
+  jobTitlesSeeking: string;
+  remotePreference: RemotePreference | "";
+  salaryExpectation: string;
+  preferredLocations: string;
+};

@@ -31,6 +31,9 @@ traps that would cost time to rediscover. Edit or delete entries that are no lon
 - Forced line breaks that mimic the design use `min-[1376px]:block`; below that the columns are
   too narrow for them.
 
+- App page designs are 2x exports (`profile.png` is 1470 CSS px wide). Compare by screenshotting at
+  that width and scale 2, then matching edge positions, not only by eye.
+
 ## Technical notes
 
 - Checks: `npx tsc --noEmit`, `npx eslint app components lib actions proxy.ts`, `npm run build`.
@@ -82,7 +85,23 @@ feature comes up.
 - The Supabase skill (`supabase:supabase`), `/architect`, `/imprint`, `/review`, `/recover` and
   `/remember` are available. No Stagehand or Browserbase skills are.
 
+## Testing signed-in pages
+
+- Skip OAuth: point the build at a fake server on `127.0.0.1` and set the cookie
+  `sb-127-auth-token` to `base64-` plus a base64url session with an HS256 token. The fake needs
+  `/auth/v1/user`, `/rest/v1/...` and `/storage/v1/...` with CORS.
+- PostHog autocapture stays off until the fake answers `/array/<key>/config` with
+  `{"autocapture_opt_out": false}`, so a "nothing sensitive was captured" test passes vacuously
+  without it.
+- Run it with `next start -p 3100`; the user's dev server is usually on 3000.
+
 ## Open items (as of 2026-12-25)
+
+- 2026-12-25: feature 06 confirmed on the hosted project (a real save and first upload). Replacing
+  a resume there, which needs the storage update policy, is still untried.
+- A tag typed into Skills or Industries but not added with Add or Enter is dropped on save.
+- The sign-up trigger is still unproven: the hosted project has one account. Check `profiles` after
+  the next new sign-up. Profile saves upsert, so a missing row does not block them.
 
 - 2026-12-25: auth (feature 02) is built. The user confirmed real sign-in works.
 - Supabase project ref `ifkdnordneptgualxpwu`, changes made directly on the hosted project (no local

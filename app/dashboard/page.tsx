@@ -17,16 +17,11 @@ async function SignedInUser() {
 
   if (!data?.claims) redirect("/login");
 
-  const { sub, email, user_metadata: metadata } = data.claims;
-  const name = metadata?.full_name ?? metadata?.name;
+  const { sub, email } = data.claims;
 
   return (
     <>
-      <PostHogIdentify
-        userId={sub}
-        email={email}
-        name={typeof name === "string" ? name : undefined}
-      />
+      <PostHogIdentify userId={sub} />
       <p className="text-sm break-all text-text-secondary">
         Signed in as {email}
       </p>

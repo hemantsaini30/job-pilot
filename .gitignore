@@ -41,6 +41,9 @@ yarn-error.log*
 *.tsbuildinfo
 next-env.d.ts
 
+# local session notes written by /remember
+/memory.md
+
 
 Read @AGENTS.md  and follow the reading order specified. Confirm once you have read all context files and are ready to build. 
 .env.local

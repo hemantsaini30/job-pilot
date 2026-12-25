@@ -81,7 +81,8 @@ export const createSupabaseServer = async () => {
 
 **Rules:**
 
-- Browser client — Client Components, browser-side auth state, realtime subscriptions
+- Browser client — Client Components, browser-side auth state, realtime subscriptions, and the resume
+  upload (through `lib/resume-storage.ts`, never from a component directly)
 - Server client — Server Components, API routes, Server Actions, agent functions
 - Never use browser client in server context
 - Never use server client in browser context
@@ -337,6 +338,9 @@ const url = data?.signedUrl;
 **Rules:**
 
 - Always use `upsert: true` for base resume uploads — overwrites existing file
+- A user's PDF goes from the browser straight to Storage: a Server Action only accepts 1MB
+- Bucket, path and size limit live in `lib/resume.ts`
+- A signed URL grants access by itself. Give its link `ph-no-capture` so PostHog does not record it
 - Save the object path to the DB after upload — never a public or signed URL
 - Never write files to disk — always upload buffer directly to storage
 

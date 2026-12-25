@@ -22,7 +22,8 @@ After building any component — update this file with the component name, file 
 
 | Component | File | Key classes |
 | --- | --- | --- |
-| Navbar | `components/layout/Navbar.tsx` | `border-b border-border-light bg-surface`; `px-4 md:px-8 lg:px-12`; inner `h-[81px] max-w-[1280px]`; links `text-base text-text-darker hover:text-accent`; button `rounded-md bg-text-slate px-5 py-[11px] text-sm font-medium text-accent-foreground` |
+| Navbar (homepage only) | `components/layout/Navbar.tsx` | `border-b border-border-light bg-surface`; `px-4 md:px-8 lg:px-12`; inner `h-[81px] max-w-[1280px]`; links `text-base text-text-darker hover:text-accent`; button `rounded-md bg-text-slate px-5 py-[11px] text-sm font-medium text-accent-foreground` |
+| AppNavbar + AppNavLinks (app pages) | `components/layout/AppNavbar.tsx` | `h-16 border-b border-border bg-surface px-4 md:px-6`, full width; link `border-b-2 px-4 gap-2 text-sm font-medium`, icon `size-4`; active `border-accent text-accent`; inactive `text-text-label hover:text-accent`, icon `text-text-muted`; labels hidden below `sm` |
 | Footer | `components/layout/Footer.tsx` | `min-h-[136px] bg-surface md:pr-14 md:pl-9`; links `text-base text-text-darker` |
 | Logo | `components/layout/Logo.tsx` | `public/logo.png` at 124×42, or 148×50 with `size="large"` (login), links to `/` |
 
@@ -58,6 +59,147 @@ Last updated: 2026-12-25
 
 **Pattern notes:**
 Matches `ui-tokens.md`. The login card below is different on purpose; do not copy it onto app pages.
+
+### App page frame
+
+File: `app/profile/page.tsx`. `AppNavbar`, then `main` with `px-4 md:px-8 lg:px-12 py-8` around a
+`max-w-[936px]` column of cards with `gap-8`. The signed-in check and the cards sit inside
+`<Suspense>`.
+
+### Form card
+
+Files: `components/profile/ProfileForm.tsx`, `ResumeUpload.tsx`, `field-styles.ts` (`CARD_CLASS`)
+Last updated: 2026-12-25
+
+| Property | Class |
+| --- | --- |
+| Background | `bg-surface` |
+| Border | `border border-border` |
+| Border radius | `rounded-2xl` |
+| Text — primary | page card title `text-xl font-bold`, smaller card title `text-lg font-semibold`, section `text-base font-semibold` |
+| Text — secondary | `text-sm text-text-secondary` |
+| Spacing | `p-5 sm:p-8`; sections `py-8 sm:py-12` split by `divide-y divide-border`; fields `gap-5` |
+| Hover state | none |
+| Shadow | `shadow-sm` |
+| Accent usage | primary button, "Add role" link |
+
+**Pattern notes:**
+The standard card with more padding, as the profile design shows.
+
+### Form fields
+
+Files: `components/profile/TextField.tsx`, `SelectField.tsx`, `TagInput.tsx`, `field-styles.ts`
+Last updated: 2026-12-25
+
+| Property | Class |
+| --- | --- |
+| Background | raised `bg-surface shadow-sm`; filled `bg-surface-secondary`, no shadow |
+| Border | `border border-border` |
+| Border radius | `rounded-md` |
+| Text — primary | `text-sm text-text-primary`; placeholder `text-text-primary/50` |
+| Text — secondary | label `text-xs font-semibold tracking-wide uppercase text-text-label`; read only `text-text-secondary` |
+| Spacing | `h-[42px] px-4` (`h-[38px]` inside a role card); label to control `gap-1.5` |
+| Hover state | none |
+| Shadow | raised only |
+| Accent usage | `focus:border-accent focus:ring-1 focus:ring-accent` |
+
+**Pattern notes:**
+Use `CONTROL_CLASS`, `TONE_CLASS` and `LABEL_CLASS` instead of retyping them. Which fields are
+filled or raised follows the design field by field. Selects hide the native arrow and use
+`ChevronDown`. Disabled: `bg-surface-neutral/50 text-text-muted`, no shadow. A checkbox is the native
+one at `size-3.5`, label `text-xs font-semibold text-text-label`, `gap-1.5`. A field or upload error
+is `mt-2 text-sm text-error` with `role="alert"`.
+
+### Form buttons
+
+Last updated: 2026-12-25
+
+| Button | Class |
+| --- | --- |
+| Primary | `rounded-lg bg-accent px-5 text-sm font-semibold text-accent-foreground shadow-sm hover:opacity-90`; `h-10`, or `h-12 w-full` for submit |
+| Secondary | `h-[41px] rounded-lg border border-border bg-surface px-5 text-sm font-semibold text-text-dark shadow-sm hover:bg-surface-secondary` |
+| Neutral (Add) | `h-[42px] rounded-md bg-surface-neutral px-4 text-sm font-medium text-text-dark hover:bg-border-light` |
+| Text link | `text-sm font-semibold text-accent hover:opacity-80` with a `size-4` icon |
+| Remove | `text-sm font-medium text-text-secondary hover:text-error`; a tag uses `×` in the same colors |
+
+**Pattern notes:**
+These follow the profile design. They are rounder and bolder than the older Secondary button
+(`SignOutButton`) and the root error page button, which use `rounded-md font-medium`. Use these on
+pages built from a design.
+
+### Tags, upload area, nested card
+
+| Element | Class |
+| --- | --- |
+| Removable tag | `h-[34px] rounded-md border border-border bg-background px-3 text-sm font-medium` |
+| Upload area | `rounded-2xl border-2 border-dashed border-border bg-surface-secondary py-8`; dragging `border-accent bg-accent-muted` |
+| Card inside a card | `rounded-lg border border-border bg-surface-secondary p-4 sm:p-5` |
+
+### Save feedback and load error
+
+Files: `components/profile/ProfileForm.tsx`, `ResumeUpload.tsx`, `app/profile/page.tsx`
+Last updated: 2026-12-25
+
+| Property | Class |
+| --- | --- |
+| Background | load error card `bg-surface` (standard card) |
+| Border | load error card `border border-border` |
+| Border radius | load error card `rounded-2xl` |
+| Text — primary | success `text-sm text-success-foreground`; failure `text-sm text-error` |
+| Text — secondary | upload hint `text-sm text-text-secondary` |
+| Spacing | message under its control `mt-2`; view link `mt-3 gap-1` |
+| Hover state | view link `hover:opacity-80` |
+| Shadow | load error card `shadow-sm` |
+| Accent usage | view link: the Text link style below, with `ExternalLink` at `size-4` |
+
+**Pattern notes:**
+While busy, the button is disabled (`disabled:opacity-60`) and its label changes ("Saving...",
+"Uploading..."). Success uses `role="status"`, failure `role="alert"`, in plain words. A failed load
+shows the error card with no form, so nothing can be saved over. The upload area changes only its
+two lines of text between empty, uploading and uploaded. Anything showing a signed URL or a file
+name takes `ph-no-capture`, which keeps it out of PostHog. Dropdowns start with an empty "Select..."
+option.
+
+### Connected account row
+
+File: `components/profile/ConnectedAccounts.tsx`
+Last updated: 2026-12-25
+
+| Property | Class |
+| --- | --- |
+| Background | card `bg-surface` (`CARD_CLASS`); icon tile `bg-linkedin-light` |
+| Border | `border border-border` |
+| Border radius | row `rounded-lg`; icon tile `rounded-md` |
+| Text — primary | `text-sm font-semibold text-text-primary` |
+| Text — secondary | status `text-xs text-text-muted` |
+| Spacing | row `p-4`, `gap-4` |
+| Hover state | button `hover:opacity-90` |
+| Shadow | button `shadow-sm` |
+| Accent usage | none; brand button `bg-linkedin text-linkedin-foreground rounded-lg text-sm font-medium` |
+
+**Pattern notes:**
+The LinkedIn mark is `LinkedInIcon.tsx`, since `lucide-react` has no brand icons.
+
+### Attention banner
+
+File: `components/profile/CompletionIndicator.tsx`
+Last updated: 2026-12-25
+
+| Property | Class |
+| --- | --- |
+| Background | `bg-error-wash` |
+| Border | `border border-error-light` |
+| Border radius | `rounded-2xl` |
+| Text — primary | `text-xl font-bold text-text-primary`; ring value `text-[30px] font-bold` |
+| Text — secondary | `text-sm leading-relaxed text-text-dark` |
+| Spacing | `p-5 sm:p-8 gap-6` |
+| Hover state | none |
+| Shadow | `shadow-sm` |
+| Accent usage | none; missing-field tags `rounded-sm bg-error-lightest text-xs font-bold text-error-medium`, ring `stroke-error` on `stroke-error-light` |
+
+### Icons
+
+App pages use `lucide-react`, with `aria-hidden`. The login page keeps its own inline SVGs.
 
 ### Login card
 

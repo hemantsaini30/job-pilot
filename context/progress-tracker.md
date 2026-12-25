@@ -7,8 +7,8 @@ Update this file after every completed feature. Any AI agent reading this should
 ## Current Status
 
 **Phase:** 2 — Profile Page
-**Last completed:** 04 Database Schema
-**Next:** 05 Profile Page — Full UI
+**Last completed:** 06 Profile Save Logic
+**Next:** 07 AI Profile Extraction from Resume
 
 ---
 
@@ -23,8 +23,8 @@ Update this file after every completed feature. Any AI agent reading this should
 
 ### Phase 2 — Profile Page
 
-- [ ] 05 Profile Page — Full UI
-- [ ] 06 Profile Save Logic
+- [x] 05 Profile Page — Full UI
+- [x] 06 Profile Save Logic
 - [ ] 07 AI Profile Extraction from Resume
 - [ ] 08 Resume PDF Generation from Profile
 
@@ -58,7 +58,7 @@ Update this file after every completed feature. Any AI agent reading this should
 - Signed-in visitors to `/login` are sent to `/dashboard` by the proxy, so the homepage links stay pointed at `/login` and the homepage stays static.
 - Sign out ends the session on the current device only.
 - PostHog starts in `instrumentation-client.ts`, not a root layout provider, and captures pageviews automatically.
-- `identify` runs on the dashboard (sign-in finishes on the server) and sends email and name as person properties.
+- `identify` runs on the dashboard (sign-in finishes on the server) and sends only the user ID (since 2026-12-25).
 - PostHog needs both the key and a full `https://` host; there is no default host. Analytics never throws into or delays a request.
 - Feature 03 was verified against a local stand-in, not yet seen in the PostHog project (844793).
 - Schema is one migration, applied to the hosted project on 2026-12-25. A trigger on `auth.users` creates each profile, and existing users were backfilled.
@@ -68,6 +68,28 @@ Update this file after every completed feature. Any AI agent reading this should
 - The four product events (`job_search_started`, `job_found`, `profile_completed`, `company_researched`) are added with their features (06, 10, 13).
 - There is no login design. `/login` follows `context/designs/login.png` (supplied by the user), except the sign-in half is centered vertically at their request. Its background is the `bg-glow-auth` utility. Added `--color-google-*` tokens for the Google logo.
 
+- `/profile` follows `context/designs/profile.png` and shows the signed-in user's row. Generate Resume and Connect LinkedIn still do nothing.
+- A complete profile has all 10: full name, phone, location, current title, experience level, years of experience, a skill, a work role (company and title), education (all four parts) and a job title sought. `getCompletion` in `lib/profile.ts` is the only definition.
+- Incomplete profiles can be saved. `profile_completed` fires when `is_complete` turns true.
+- The resume uploads from the browser to Storage as soon as it is picked (5MB); Save Profile saves only the form.
+- Added to the design: a "View current resume" link, an empty "Select..." option in each dropdown, save messages, and no banner at 100%.
+- Feature 06 passed against a local stand-in, and on 2026-12-25 a real save and first upload were checked on the hosted project. Replacing a resume there is still untried.
+- App pages use `AppNavbar`; `Navbar` stays for the homepage.
+- The profile design has no Cover Letter Tone field and no Sign out, so neither was added. `cover_letter_tone` stays unused.
+- Added `lucide-react`, and the tokens `--color-surface-neutral`, `--color-text-label` and `--color-error-medium`, `-light`, `-lightest`, `-wash`.
+- Keyboard focus: a base style outlines links, buttons and checkboxes in accent; text fields use an accent ring.
+- `memory.md` is git-ignored.
+- Added a Connected Accounts (LinkedIn) card above Resume from a screenshot the user supplied; it is not in `profile.png`. It is visual only. Its copy promises LinkedIn apply workflows, which are out of scope.
+
+---
+
+## Before Launch
+
+- Add a tracking consent notice and build `/privacy` and `/terms`.
+- Upload source maps to PostHog, or error stack traces stay minified.
+- Review homepage copy, images and the placeholder testimonial (see Notes).
+- Confirm in PostHog project 844793 that events arrive.
+
 ---
 
 ## Notes
@@ -75,6 +97,6 @@ Update this file after every completed feature. Any AI agent reading this should
 - Homepage follows `context/designs/landing-page.png`. Added homepage color tokens plus the `bg-glow` and `bg-hatch` utilities in `app/globals.css`.
 - Inter is loaded with the `opsz` axis so large headings match the design.
 - `next.config.ts` allows image quality 90 for the product screenshots.
-- `/dashboard` is a placeholder (email and Sign out) until feature 14. Move Sign out into the navbar when the first app page is built (05).
-- `/find-jobs`, `/profile`, `/privacy` and `/terms` are linked but not built yet.
+- `/dashboard` is a placeholder (email and Sign out) until feature 14. It holds the only Sign out button, so give Sign out a new home before replacing it.
+- `/find-jobs`, `/privacy` and `/terms` are linked but not built yet.
 - The design's copy and images mention pasting a job link, resume tailoring, cover letters and LinkedIn sources, which are out of scope. The testimonial is placeholder content. Review before launch.
