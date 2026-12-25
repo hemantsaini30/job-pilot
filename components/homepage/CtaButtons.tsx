@@ -1,14 +1,17 @@
-import Link from "next/link";
+import { TrackedLink } from "@/components/analytics/TrackedLink";
 
 type Props = {
   secondaryClassName: string;
+  placement: "hero" | "bottom";
 };
 
-export function CtaButtons({ secondaryClassName }: Props) {
+export function CtaButtons({ secondaryClassName, placement }: Props) {
   return (
     <div className="flex flex-col items-center justify-center gap-4 sm:flex-row">
-      <Link
+      <TrackedLink
         href="/login"
+        cta="get_started"
+        placement={placement}
         className="flex h-12 items-center gap-2.5 rounded-md bg-linear-to-b from-button-dark-start to-button-dark-end px-6 text-lg font-medium text-accent-foreground hover:opacity-90"
       >
         Get Started
@@ -19,13 +22,15 @@ export function CtaButtons({ secondaryClassName }: Props) {
         >
           <path d="M0 0l10 6-10 6z" />
         </svg>
-      </Link>
-      <Link
+      </TrackedLink>
+      <TrackedLink
         href="/login"
+        cta="find_first_match"
+        placement={placement}
         className={`flex h-12 items-center rounded-md border border-border-muted px-6 text-lg font-medium text-text-slate hover:bg-surface ${secondaryClassName}`}
       >
         Find Your First Match
-      </Link>
+      </TrackedLink>
     </div>
   );
 }

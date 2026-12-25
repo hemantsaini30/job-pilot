@@ -16,7 +16,7 @@ export function Hero() {
           companies, and gives you everything you need to stand out.
         </p>
         <div className="mt-[23px]">
-          <CtaButtons secondaryClassName="bg-surface/40" />
+          <CtaButtons placement="hero" secondaryClassName="bg-surface/40" />
         </div>
       </div>
       <div className="border-b border-border-light bg-surface-secondary px-2 pt-[27px] pb-[13px]">

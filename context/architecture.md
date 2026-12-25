@@ -23,6 +23,8 @@
 /
 ├── AGENTS.md
 ├── proxy.ts                               → Session refresh + protected routes
+├── instrumentation-client.ts              → PostHog browser init
+├── instrumentation.ts                     → Server errors to PostHog
 ├── context/
 │   ├── project-overview.md
 │   ├── architecture.md
@@ -34,7 +36,8 @@
 │   ├── build-plan.md
 │   └── progress-tracker.md
 ├── app/
-│   ├── layout.tsx                          → Root layout, PostHog provider
+│   ├── layout.tsx                          → Root layout
+│   ├── global-error.tsx                    → Root error page, reports to PostHog
 │   ├── page.tsx                            → Homepage
 │   ├── (auth)/
 │   │   ├── login/
@@ -68,6 +71,10 @@
 │   └── jobs.ts                            → Job status updates
 ├── components/
 │   ├── ui/                                → shadcn/ui components only
+│   ├── analytics/
+│   │   ├── PostHogIdentify.tsx
+│   │   ├── TrackedLink.tsx
+│   │   └── SignInFailedEvent.tsx
 │   ├── auth/
 │   │   ├── LoginIntro.tsx
 │   │   ├── OAuthButtons.tsx
@@ -107,7 +114,8 @@
 │   ├── browserbase.ts                     → Browserbase session creation + management
 │   ├── stagehand.ts                       → Stagehand initialisation with Browserbase session
 │   ├── adzuna.ts                          → Adzuna API client
-│   ├── posthog-client.ts                  → PostHog browser client
+│   ├── posthog-config.ts                  → Reads and validates the PostHog settings
+│   ├── posthog-logger.ts                  → PostHog Logs
 │   ├── posthog-server.ts                  → PostHog server client
 │   └── utils.ts                           → Shared utility functions
 └── types/

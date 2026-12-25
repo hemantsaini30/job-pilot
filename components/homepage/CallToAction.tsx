@@ -12,7 +12,10 @@ export function CallToAction() {
         minutes.
       </p>
       <div className="mt-[29px]">
-        <CtaButtons secondaryClassName="bg-surface-secondary" />
+        <CtaButtons
+          placement="bottom"
+          secondaryClassName="bg-surface-secondary"
+        />
       </div>
     </section>
   );

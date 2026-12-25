@@ -1,5 +1,6 @@
 "use client";
 
+import posthog from "posthog-js";
 import { unstable_rethrow } from "next/navigation";
 import { useActionState } from "react";
 
@@ -13,7 +14,14 @@ export function SignOutButton() {
         return result?.error ?? null;
       } catch (error) {
         // The action's redirect to /login arrives as a thrown error that Next has to handle
-        unstable_rethrow(error);
+        try {
+          unstable_rethrow(error);
+        } catch (rethrown) {
+          // Only the redirect to /login reaches here, so the user really is signed out
+          posthog.capture("user_signed_out");
+          posthog.reset();
+          throw rethrown;
+        }
         console.error("[SignOutButton]", error);
         return "Could not sign out. Please try again.";
       }

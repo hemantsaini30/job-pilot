@@ -162,6 +162,17 @@ Last updated: 2026-12-25
 **Pattern notes:**
 Plain human wording and `role="alert"`; never the raw error.
 
+### Analytics (no visuals of their own)
+
+`components/analytics/TrackedLink.tsx` is a `next/link` that captures `cta_clicked`; it takes the same
+classes as the link it replaces. `PostHogIdentify.tsx` and `SignInFailedEvent.tsx` render nothing.
+
+### Root error page
+
+File: `app/global-error.tsx`. Imports `globals.css` and Inter itself. The standard card at
+`max-w-[420px]`, heading and body as above, and a primary button `rounded-md bg-accent px-4 py-2
+text-sm font-medium text-accent-foreground hover:opacity-90` labelled "Try again".
+
 ### Page frame
 
 Marketing pages use `max-w-[1280px]` with `border-x border-border-light` around the content, inside a `px-4 md:px-8 lg:px-12` gutter that matches the Navbar.

@@ -7,8 +7,8 @@ Update this file after every completed feature. Any AI agent reading this should
 ## Current Status
 
 **Phase:** 1 — Foundation
-**Last completed:** 02 Auth (sign-in confirmed by the user)
-**Next:** 03 PostHog Initialization
+**Last completed:** 03 PostHog Initialization
+**Next:** 04 Database Schema
 
 ---
 
@@ -18,7 +18,7 @@ Update this file after every completed feature. Any AI agent reading this should
 
 - [x] 01 Homepage
 - [x] 02 Auth
-- [ ] 03 PostHog Initialization
+- [x] 03 PostHog Initialization
 - [ ] 04 Database Schema
 
 ### Phase 2 — Profile Page
@@ -57,6 +57,11 @@ Update this file after every completed feature. Any AI agent reading this should
 - Card shadow from `ui-tokens.md` is Tailwind's `shadow-sm`; card radius is `rounded-2xl`.
 - Signed-in visitors to `/login` are sent to `/dashboard` by the proxy, so the homepage links stay pointed at `/login` and the homepage stays static.
 - Sign out ends the session on the current device only.
+- PostHog starts in `instrumentation-client.ts`, not a root layout provider, and captures pageviews automatically.
+- `identify` runs on the dashboard (sign-in finishes on the server) and sends email and name as person properties.
+- PostHog needs both the key and a full `https://` host; there is no default host. Analytics never throws into or delays a request.
+- Feature 03 was verified against a local stand-in, not yet seen in the PostHog project (844793).
+- The four product events (`job_search_started`, `job_found`, `profile_completed`, `company_researched`) are added with their features (06, 10, 13).
 - There is no login design. `/login` follows `context/designs/login.png` (supplied by the user), except the sign-in half is centered vertically at their request. Its background is the `bg-glow-auth` utility. Added `--color-google-*` tokens for the Google logo.
 
 ---

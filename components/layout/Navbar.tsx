@@ -1,5 +1,6 @@
 import Link from "next/link";
 
+import { TrackedLink } from "@/components/analytics/TrackedLink";
 import { Logo } from "@/components/layout/Logo";
 
 const NAV_LINKS = [
@@ -26,12 +27,14 @@ export function Navbar() {
             </Link>
           ))}
         </nav>
-        <Link
+        <TrackedLink
           href="/login"
+          cta="start_for_free"
+          placement="navbar"
           className="col-start-3 justify-self-end rounded-md bg-text-slate px-5 py-[11px] text-sm font-medium text-accent-foreground hover:opacity-90"
         >
           Start for free
-        </Link>
+        </TrackedLink>
       </div>
     </header>
   );

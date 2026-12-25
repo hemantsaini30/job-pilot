@@ -228,8 +228,13 @@ All PostHog events must use these exact event names. Never invent new event name
 | `job_found`          | Each job discovered and saved              | userId, source, matchScore |
 | `profile_completed`  | User saves complete profile for first time | userId                     |
 | `company_researched` | Company research dossier generated         | userId, jobId, company     |
+| `cta_clicked`        | Homepage sign-up button clicked            | cta, placement             |
+| `sign_in_started`    | Google or GitHub button clicked            | provider                   |
+| `sign_in_failed`     | Sign-in could not start, or came back failed | stage (`start` / `callback`), provider (`start` only) |
+| `sign_in_completed`  | OAuth code exchanged (server)              | userId, provider           |
+| `user_signed_out`    | Sign out succeeded                         | none                       |
 
-These four events are the only events in this project. Do not add more without updating this list first.
+These are the only custom events in this project. Do not add more without updating this list first. PostHog also records pageviews, page leaves, clicks and errors on its own.
 
 `job_found` powers the Jobs Found Over Time and Match Score Distribution dashboard charts.
 `company_researched` powers the Company Research Activity dashboard chart.
@@ -250,8 +255,8 @@ All environment variables defined in `.env.local` for development. Never hardcod
 | `OPENAI_API_KEY`                       | agent/ functions      |
 | `ADZUNA_APP_ID`                        | lib/adzuna.ts         |
 | `ADZUNA_APP_KEY`                       | lib/adzuna.ts         |
-| `NEXT_PUBLIC_POSTHOG_KEY`              | lib/posthog-client.ts |
-| `NEXT_PUBLIC_POSTHOG_HOST`             | lib/posthog-client.ts |
+| `NEXT_PUBLIC_POSTHOG_KEY`              | instrumentation*.ts, lib/posthog-*.ts |
+| `NEXT_PUBLIC_POSTHOG_HOST`             | instrumentation*.ts, lib/posthog-*.ts |
 
 `NEXT_PUBLIC_` prefix means the variable is exposed to the browser. Never add `NEXT_PUBLIC_` to secret keys.
 
@@ -312,6 +317,7 @@ Approved dependencies for this project:
 - `openai` — GPT-4o API
 - `posthog-js` — PostHog browser client
 - `posthog-node` — PostHog server client
+- `@opentelemetry/api-logs`, `exporter-logs-otlp-http`, `resources`, `sdk-logs` — PostHog Logs
 - `@react-pdf/renderer` — Resume PDF generation
 - `pdf-parse` — Extract text from uploaded PDF
 - `zod` — Schema validation

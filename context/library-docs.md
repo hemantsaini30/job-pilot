@@ -719,27 +719,20 @@ const result = JSON.parse(response.choices[0].message.content!);
 
 **Check first:** Check AGENTS.md for an installed PostHog skill. If a PostHog MCP server is configured — use it. The skill/MCP will have the latest client and server patterns.
 
+### Configuration
+
+`lib/posthog-config.ts` is the only place that reads the PostHog variables. Both
+`NEXT_PUBLIC_POSTHOG_KEY` and `NEXT_PUBLIC_POSTHOG_HOST` (a full `https://` URL) are required. There
+is no default host: a missing or malformed value turns PostHog off and never throws.
+
 ### Client Setup (Browser)
 
+`instrumentation-client.ts` calls `posthog.init` once, before the app hydrates (no provider, no
+`lib/posthog-client.ts`). It uses the `defaults` preset, so pageviews are captured automatically.
+Everywhere else, import `posthog` from `posthog-js` directly:
+
 ```typescript
-// lib/posthog-client.ts
-import posthog from "posthog-js";
-
-export function initPostHog() {
-  if (typeof window !== "undefined") {
-    posthog.init(process.env.NEXT_PUBLIC_POSTHOG_KEY!, {
-      api_host: process.env.NEXT_PUBLIC_POSTHOG_HOST!,
-      capture_pageview: false, // manual pageview tracking
-    });
-  }
-}
-
-// Capture event client-side
-posthog.capture("job_found", {
-  userId,
-  source: "search",
-  matchScore: score,
-});
+posthog.capture("sign_in_started", { provider });
 ```
 
 ### Server Setup
@@ -748,26 +741,21 @@ posthog.capture("job_found", {
 // lib/posthog-server.ts
 import { PostHog } from "posthog-node";
 
-export const createPostHogServer = () =>
-  new PostHog(process.env.NEXT_PUBLIC_POSTHOG_KEY!, {
-    host: process.env.NEXT_PUBLIC_POSTHOG_HOST!,
-    flushAt: 1, // send immediately
-    flushInterval: 0, // no batching — Next.js functions are short-lived
-  });
-
-// Always use and shutdown in the same function
+// createPostHogServer() returns null when PostHog is not configured.
+// Always shut down the client. In a request handler, do it inside after() so a slow PostHog
+// never delays the response
 const posthog = createPostHogServer();
-posthog.capture({
+posthog?.capture({
   distinctId: userId,
   event: "company_researched",
   properties: { userId, jobId, company },
 });
-await posthog.shutdown(); // required — ensures event is sent
+after(() => posthog?.shutdown(3000).catch(() => {})); // required — ensures event is sent
 ```
 
 **Rules:**
 
-- Always call `await posthog.shutdown()` in server-side functions — events are lost without it
+- Always call `posthog.shutdown()` in server-side functions — events are lost without it
 - `flushAt: 1` and `flushInterval: 0` always set on server client
 - Event names must match exactly the list in `code-standards.md`
 - Always include `userId` as a property on every server-side event

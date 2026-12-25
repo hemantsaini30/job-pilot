@@ -1,5 +1,6 @@
 "use client";
 
+import posthog from "posthog-js";
 import { useEffect, useState } from "react";
 
 import { GitHubIcon } from "@/components/auth/GitHubIcon";
@@ -27,6 +28,9 @@ export function OAuthButtons() {
   async function signIn(provider: Provider): Promise<void> {
     setPending(provider);
     setHasError(false);
+    // Only signed-out visitors reach this page, so a known identity is left over from an expired session
+    if (posthog.__loaded && posthog._isIdentified()) posthog.reset();
+    posthog.capture("sign_in_started", { provider });
 
     try {
       const { error } = await supabase.auth.signInWithOAuth({
@@ -38,6 +42,7 @@ export function OAuthButtons() {
       console.error("[OAuthButtons]", error);
       setPending(null);
       setHasError(true);
+      posthog.capture("sign_in_failed", { provider, stage: "start" });
     }
   }
 

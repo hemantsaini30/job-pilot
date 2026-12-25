@@ -57,6 +57,15 @@ traps that would cost time to rediscover. Edit or delete entries that are no lon
 - This project auto-grants new `public` tables to `anon` and `authenticated`, so enable RLS in the
   same migration as every `create table`.
 
+## PostHog
+
+- The repo sends to project 844793 (`posthog.json`). The claude.ai PostHog connector had no access
+  to it on 2026-12-25, and the `hog` CLI named in `AGENTS.md` was not on the PATH.
+- `NEXT_PUBLIC_*` is inlined into server code too, so testing other values needs a rebuild.
+- To test events, add PostHog to the fake server above. The browser posts to `/e/` (gzip or base64),
+  `posthog-node` to `/i/v1/analytics/events`. Headless Chrome needs a normal user agent, or
+  `posthog-js` drops events as a bot.
+
 ## Proposed defaults for conflicts in the specs
 
 These were put to the user on 2026-12-25 and not explicitly confirmed. Confirm each one when its

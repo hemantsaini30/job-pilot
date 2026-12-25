@@ -32,6 +32,7 @@ yarn-error.log*
 
 # env files (can opt-in for committing if needed)
 .env*
+!.env.example
 
 # vercel
 .vercel
@@ -42,3 +43,4 @@ next-env.d.ts
 
 
 Read @AGENTS.md  and follow the reading order specified. Confirm once you have read all context files and are ready to build. 
+.env.local

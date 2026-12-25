@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
 
+import { PostHogIdentify } from "@/components/analytics/PostHogIdentify";
 import { SignOutButton } from "@/components/auth/SignOutButton";
 import { Logo } from "@/components/layout/Logo";
 import { createSupabaseServer } from "@/lib/supabase-server";
@@ -16,10 +17,20 @@ async function SignedInUser() {
 
   if (!data?.claims) redirect("/login");
 
+  const { sub, email, user_metadata: metadata } = data.claims;
+  const name = metadata?.full_name ?? metadata?.name;
+
   return (
-    <p className="text-sm break-all text-text-secondary">
-      Signed in as {data.claims.email}
-    </p>
+    <>
+      <PostHogIdentify
+        userId={sub}
+        email={email}
+        name={typeof name === "string" ? name : undefined}
+      />
+      <p className="text-sm break-all text-text-secondary">
+        Signed in as {email}
+      </p>
+    </>
   );
 }
 
