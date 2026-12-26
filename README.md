@@ -1,6 +1,9 @@
 <div align="center">
 
-<img src="public/logo.png" alt="JobPilot" width="186">
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/readme/logo-dark.png">
+  <img src="public/logo.png" alt="JobPilot" width="186">
+</picture>
 
 ### An AI job-hunting assistant, planned first and then built with Claude Code
 
@@ -32,16 +35,9 @@ We built JobPilot with [Claude Code](https://claude.com/claude-code). What made 
 how it should look, which rules could not be broken and in what order to do the work. Claude Code
 read all of that before writing anything.
 
-```mermaid
-flowchart LR
-    A["9 context files<br/>+ design templates"] --> B["Plan the feature<br/>/architect"]
-    B --> C["Build the UI<br/>with mock data"]
-    C --> D["Wire up the real logic"]
-    D --> E["Verify<br/>/review"]
-    E --> F["Record it<br/>/imprint + progress tracker"]
-    F --> G["Pull request<br/>dev → main"]
-    G --> B
-```
+![Workflow: plan the files, think first, build the UI, wire the logic, verify, record it, ship](docs/readme/workflow.svg)
+
+Steps 2 to 7 repeat for each feature, with `/architect` kept for the complex ones.
 
 ### 1. Nine context files, set up from the start
 
@@ -70,9 +66,9 @@ width, in places down to a couple of pixels.
 
 <table>
   <tr>
-    <td align="center" width="33%"><a href="context/designs/landing-page.png"><img src="docs/readme/designs/landing-page.jpg" alt="Landing page template" width="260"></a><br><sub>Landing page</sub></td>
-    <td align="center" width="33%"><a href="context/designs/login.png"><img src="docs/readme/designs/login.jpg" alt="Login template" width="260"></a><br><sub>Login</sub></td>
-    <td align="center" width="33%"><a href="context/designs/dashboard.png"><img src="docs/readme/designs/dashboard.png" alt="Dashboard template" width="260"></a><br><sub>Dashboard</sub></td>
+    <td align="center" valign="top" width="33%"><a href="context/designs/landing-page.png"><img src="docs/readme/designs/landing-page.jpg" alt="Landing page template" width="260"></a><br><sub>Landing page</sub></td>
+    <td align="center" valign="top" width="33%"><a href="context/designs/login.png"><img src="docs/readme/designs/login.jpg" alt="Login template" width="260"></a><br><sub>Login</sub></td>
+    <td align="center" valign="top" width="33%"><a href="context/designs/dashboard.png"><img src="docs/readme/designs/dashboard.png" alt="Dashboard template" width="260"></a><br><sub>Dashboard</sub></td>
   </tr>
   <tr>
     <td align="center" valign="top"><a href="context/designs/find-jobs.png"><img src="docs/readme/designs/find-jobs.png" alt="Find Jobs template" width="260"></a><br><sub>Find Jobs</sub></td>
