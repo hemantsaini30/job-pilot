@@ -11,6 +11,7 @@ import { JobDescription } from "@/components/job-details/JobDescription";
 import { JobInfo } from "@/components/job-details/JobInfo";
 import { MatchScore } from "@/components/job-details/MatchScore";
 import { AccountNavbar } from "@/components/layout/AccountNavbar";
+import { parseDossier } from "@/lib/dossier";
 import { jobListUrl, readJobListView } from "@/lib/job-list";
 import { createSupabaseServer } from "@/lib/supabase-server";
 import { formatTimeAgo } from "@/lib/utils";
@@ -51,7 +52,7 @@ async function JobDetailsContent({ params }: Pick<Props, "params">) {
   const { data: row, error } = await supabase
     .from("jobs")
     .select(
-      "title, company, location, salary, job_type, found_at, match_score, match_reason, matched_skills, missing_skills, about_role, source_url, external_apply_url",
+      "title, company, location, salary, job_type, found_at, match_score, match_reason, matched_skills, missing_skills, about_role, source_url, external_apply_url, company_research",
     )
     .eq("id", id)
     .eq("user_id", data.claims.sub)
@@ -96,7 +97,11 @@ async function JobDetailsContent({ params }: Pick<Props, "params">) {
       <JobInfo job={job} />
       <MatchScore job={job} />
       <JobDescription description={job.description} postUrl={job.postUrl} />
-      <CompanyResearch company={job.company} />
+      <CompanyResearch
+        jobId={id}
+        company={job.company}
+        dossier={parseDossier(row.company_research)}
+      />
       <div className="flex flex-col gap-2">
         {job.applyUrl && (
           <JobActions company={job.company} applyUrl={job.applyUrl} />

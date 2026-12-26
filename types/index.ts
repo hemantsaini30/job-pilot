@@ -100,3 +100,17 @@ export type ResumeRole = WorkRole & { bullets: string[] };
 
 /** The parts of a generated resume that the model writes */
 export type ResumeWording = { summary: string; roles: ResumeRole[] };
+
+/** The research on a job's company, as saved in jobs.company_research */
+export type CompanyDossier = {
+  companyOverview: string;
+  techStack: string[];
+  culture: string[];
+  whyThisRole: string;
+  yourEdge: string[];
+  gapsToAddress: string[];
+  smartQuestions: string[];
+  interviewPrep: string[];
+  /** The pages that were read. Empty when the company's website could not be */
+  sources: string[];
+};

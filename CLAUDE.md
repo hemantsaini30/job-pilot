@@ -112,6 +112,17 @@ traps that would cost time to rediscover. Edit or delete entries that are no lon
 - To check writes against the real schema, replay what the fake server received into the
   `postgres:16` container with the migrations applied.
 
+## Company research (feature 13)
+
+- Stagehand 4 differs from most examples online. The verified calls are in `library-docs.md`.
+- Gemini sometimes answers "high demand" inside Stagehand. The dossier then has no sources and offers
+  "Try again"; check `agent_logs` before suspecting the code.
+- Guessing wrong-company matches is the weak spot: a different business with the same name can pass.
+- Test runs spend the free browser hour (14 minutes used by 2026-12-26). An invented company name tests the
+  miss path without opening a browser.
+- `next dev` refuses `node --env-file`. To give a copy of the project the real keys, call
+  `process.loadEnvFile(path)` in a small script and spawn `next dev` from it.
+
 ## Proposed defaults for conflicts in the specs
 
 These were put to the user on 2026-12-25 and not explicitly confirmed. Confirm each one when its
@@ -119,7 +130,6 @@ feature comes up.
 
 - Dashboard: use "Jobs This Week" and "Company Research Activity" from the overview, not the cover
   letter and resume tailoring items in the build plan.
-- Stagehand: follow `library-docs.md` over `architecture.md`, after checking the current API.
 
 ## Check before relying on
 
@@ -145,7 +155,8 @@ feature comes up.
 
 ## Open items (as of 2026-12-26)
 
-- Features 10 and 11 have not run on the hosted project yet.
+- Search has saved jobs on the hosted project (2026-12-26). Filtering (11) is unconfirmed there, and
+  company research (13) has not run there.
 - The user reported feature 08 working (2026-12-26). A full resume extraction (07) on the hosted project
   is unconfirmed. Whether the Gemini key is on the free tier is unknown.
 - 2026-12-25: feature 06 confirmed on the hosted project (a real save and first upload). Replacing

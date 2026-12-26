@@ -6,9 +6,9 @@ Update this file after every completed feature. Any AI agent reading this should
 
 ## Current Status
 
-**Phase:** 4 — Job Details Page
-**Last completed:** 12 Job Details Page — Full UI
-**Next:** 13 Company Research Agent
+**Phase:** 5 — Dashboard
+**Last completed:** 13 Company Research Agent
+**Next:** 14 Dashboard Page — Full UI
 
 ---
 
@@ -37,7 +37,7 @@ Update this file after every completed feature. Any AI agent reading this should
 ### Phase 4 — Job Details Page
 
 - [x] 12 Job Details Page — Full UI
-- [ ] 13 Company Research Agent
+- [x] 13 Company Research Agent
 
 ### Phase 5 — Dashboard
 
@@ -109,11 +109,24 @@ Update this file after every completed feature. Any AI agent reading this should
 - `/find-jobs/[id]` follows `context/designs/job-details.png` with the user's saved job (feature 12). Rows in the list open it. Another user's job, or an unknown one, shows "Job not found".
 - The job details design has its own header (small logo, no icons, account icon, Sign out), so it uses `AccountNavbar`. Profile and Find Jobs keep `AppNavbar`, as their designs show. The account icon is decoration only.
 - Added to the design (2026-12-26, the user reported cut-off text): under a description that ends in an ellipsis, a note that it is only the start and a "Read the full description" link to the advert.
-- Research Company is visual only until feature 13, which must also render the dossier.
+- Research Company was visual only until feature 13.
 - The design has no responsibilities, requirements or benefits sections, so none were added.
 - Added to the design (2026-12-26, the user's choice): a "Jobs by Adzuna" credit under Apply Now, linking to the advert's country site.
 - A job's address carries the list's filters, sort and page, so Back to Jobs returns to the same view.
 - Feature 12 matched the design to within 2px at 1418px wide, against Postgres and PostgREST 14 with the real migration. Not yet tried on the hosted project.
+
+- Feature 13 finds the company website with Browserbase Search and checks the site belongs to the company,
+  replacing the spec's following of the Adzuna link, which is refused (the user's choice, 2026-12-26).
+- Stagehand 4 reads the home page and up to three pages; page links are read from the page, not asked of the
+  model. No sure match means no website, and the dossier says it came from the advert and profile.
+- A dossier built from the website is final. Only one with no sources offers "Try again" (the user's choice).
+- Stagehand calls Gemini itself with `GEMINI_API_KEY`, from the Browserbase session, without `store: false`.
+  Only public website text goes that way. The profile is sent by our own call.
+- A profile skill appears in Tech Stack only when the pages or the advert name it.
+- `zod` is pinned to 4.6.6, the version Stagehand 4.5.0 pins.
+- Feature 13 passed on 2026-12-26 with real Browserbase and Gemini calls, made-up jobs and profile, against
+  Postgres and PostgREST 14 with the real migration, on a build and under `next dev`. A research took 40 to
+  105 seconds with the website, about 6 without a match. Not yet tried on the hosted project.
 
 ---
 
@@ -122,7 +135,8 @@ Update this file after every completed feature. Any AI agent reading this should
 - Add a tracking consent notice and build `/privacy` and `/terms`.
 - Get a commercial licence from Adzuna: its terms require one to show listings behind a login. Full descriptions need that licence too. The terms (read 2026-12-26) ask for the "Adzuna" credit on each advert: the job page has one, the list has one under all its rows. They also require live listings to be refreshed and closed jobs removed, which the app does not do.
 - Put the Gemini key on a billed project before real users: the free tier lets Google use and review resumes.
-- Limit how often one user can call the AI routes. `/api/resume/extract`, `/api/resume/generate` and `/api/agent/find` have no limit.
+- Limit how often one user can call the AI routes. `/api/resume/extract`, `/api/resume/generate`, `/api/agent/find` and `/api/agent/research` have no limit.
+- Move off Browserbase's free plan: 1 browser hour a month is shared by all users.
 - Give the resume template a font that covers more scripts if users need names outside Windows-1252.
 - Upload source maps to PostHog, or error stack traces stay minified.
 - Review homepage copy, images and the placeholder testimonial (see Notes).
