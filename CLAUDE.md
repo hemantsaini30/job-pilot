@@ -39,7 +39,7 @@ traps that would cost time to rediscover. Edit or delete entries that are no lon
 
 ## Technical notes
 
-- Checks: `npx tsc --noEmit`, `npx eslint app components lib actions proxy.ts`, `npm run build`.
+- Checks: `npx tsc --noEmit`, `npx eslint app components lib actions agent proxy.ts`, `npm run build`.
 - Signed-in pages can fail where signed-out ones and the build pass. To test them without touching the
   hosted project, build with `NEXT_PUBLIC_SUPABASE_*` pointed at a small local fake auth server
   (authorize, token, user, logout), then rebuild with the real settings.
@@ -62,6 +62,16 @@ traps that would cost time to rediscover. Edit or delete entries that are no lon
   `resume_pdf_path` (was `resume_pdf_url`).
 - This project auto-grants new `public` tables to `anon` and `authenticated`, so enable RLS in the
   same migration as every `create table`.
+
+## AI: Google Gemini
+
+- 2026-12-26: the user chose Gemini over OpenAI, and `gemini-3.5-flash-lite`. Usage rules are in the
+  Gemini section of `library-docs.md`.
+- The key is `GEMINI_API_KEY` in `.env.local`, and real calls with made-up data work.
+- To test AI features for real, build against the fake server with `NEXT_PUBLIC_POSTHOG_KEY=` and
+  `NEXT_PUBLIC_POSTHOG_HOST=` empty. `next start` still reads the Gemini key from `.env.local`.
+- Make test PDFs from HTML with headless Chrome (`--print-to-pdf`), and drive signed-in pages over
+  Chrome's DevTools protocol with Node's built-in `WebSocket`. No test packages are needed.
 
 ## PostHog
 
@@ -98,8 +108,10 @@ feature comes up.
   without it.
 - Run it with `next start -p 3100`; the user's dev server is usually on 3000.
 
-## Open items (as of 2026-12-25)
+## Open items (as of 2026-12-26)
 
+- Feature 07 is untried with a real resume on the hosted project. Whether the Gemini key is on the free
+  tier is unknown.
 - 2026-12-25: feature 06 confirmed on the hosted project (a real save and first upload). Replacing
   a resume there, which needs the storage update policy, is still untried.
 - A tag typed into Skills or Industries but not added with Add or Enter is dropped on save.

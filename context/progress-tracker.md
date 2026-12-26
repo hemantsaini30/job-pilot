@@ -7,8 +7,8 @@ Update this file after every completed feature. Any AI agent reading this should
 ## Current Status
 
 **Phase:** 2 — Profile Page
-**Last completed:** 06 Profile Save Logic
-**Next:** 07 AI Profile Extraction from Resume
+**Last completed:** 07 AI Profile Extraction from Resume
+**Next:** 08 Resume PDF Generation from Profile
 
 ---
 
@@ -25,7 +25,7 @@ Update this file after every completed feature. Any AI agent reading this should
 
 - [x] 05 Profile Page — Full UI
 - [x] 06 Profile Save Logic
-- [ ] 07 AI Profile Extraction from Resume
+- [x] 07 AI Profile Extraction from Resume
 - [ ] 08 Resume PDF Generation from Profile
 
 ### Phase 3 — Find Jobs Page
@@ -80,12 +80,19 @@ Update this file after every completed feature. Any AI agent reading this should
 - Keyboard focus: a base style outlines links, buttons and checkboxes in accent; text fields use an accent ring.
 - `memory.md` is git-ignored.
 - Added a Connected Accounts (LinkedIn) card above Resume from a screenshot the user supplied; it is not in `profile.png`. It is visual only. Its copy promises LinkedIn apply workflows, which are out of scope.
+- AI is Google Gemini (`gemini-3.5-flash-lite`), not OpenAI (the user's choice, 2026-12-26). It applies to 08, 10 and 13 too.
+- Feature 07: `pdf-parse` reads the stored PDF and only its text goes to Gemini. Scanned resumes are rejected.
+- Extraction fills the form only. The resume wins where it says something: tags are added to, work experience and education are replaced, the rest stays, including unsaved typing. Work authorization, salary, remote preference, preferred locations and job titles sought are filled only when the resume states them.
+- Added to the design: the "Extract from Resume" button under the upload area.
+- Feature 07 passed on 2026-12-26 with real Gemini calls and made-up resumes, against a local stand-in for Supabase. A real resume on the hosted project is still untried.
 
 ---
 
 ## Before Launch
 
 - Add a tracking consent notice and build `/privacy` and `/terms`.
+- Put the Gemini key on a billed project before real users: the free tier lets Google use and review resumes.
+- Limit how often one user can call the AI routes. `/api/resume/extract` has no limit.
 - Upload source maps to PostHog, or error stack traces stay minified.
 - Review homepage copy, images and the placeholder testimonial (see Notes).
 - Confirm in PostHog project 844793 that events arrive.

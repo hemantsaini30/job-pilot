@@ -11,9 +11,11 @@ import {
 } from "react";
 
 import { saveResumePath } from "@/actions/profile";
+import { ExtractResumeButton } from "@/components/profile/ExtractResumeButton";
 import { CARD_CLASS } from "@/components/profile/field-styles";
 import { MAX_RESUME_BYTES } from "@/lib/resume";
 import { uploadResume } from "@/lib/resume-storage";
+import type { ResumeExtraction } from "@/types";
 
 const UPLOAD_FAILED = "Could not upload your resume. Please try again.";
 
@@ -22,9 +24,15 @@ type Props = {
   hasResume: boolean;
   /** Temporary link to the stored resume, when one could be made */
   resumeUrl: string | null;
+  onExtracted: (resume: ResumeExtraction) => void;
 };
 
-export function ResumeUpload({ userId, hasResume, resumeUrl }: Props) {
+export function ResumeUpload({
+  userId,
+  hasResume,
+  resumeUrl,
+  onExtracted,
+}: Props) {
   const inputRef = useRef<HTMLInputElement>(null);
   const [isUploading, startUpload] = useTransition();
   const [pickedName, setPickedName] = useState<string | null>(null);
@@ -174,6 +182,14 @@ export function ResumeUpload({ userId, hasResume, resumeUrl }: Props) {
           <ExternalLink aria-hidden className="size-4" />
           View current resume
         </a>
+      )}
+      {(hasResume || uploadedName) && (
+        // A new upload gets a new key, which clears the last resume's message
+        <ExtractResumeButton
+          key={uploadedName}
+          disabled={isUploading}
+          onExtracted={onExtracted}
+        />
       )}
 
       <div className="mt-6 flex flex-col items-start justify-between gap-3 border-t border-border pt-4 sm:flex-row sm:items-center">

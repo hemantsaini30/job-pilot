@@ -5,8 +5,7 @@ import { Suspense } from "react";
 import { AppNavbar } from "@/components/layout/AppNavbar";
 import { CompletionIndicator } from "@/components/profile/CompletionIndicator";
 import { ConnectedAccounts } from "@/components/profile/ConnectedAccounts";
-import { ProfileForm } from "@/components/profile/ProfileForm";
-import { ResumeUpload } from "@/components/profile/ResumeUpload";
+import { ProfileEditor } from "@/components/profile/ProfileEditor";
 import { EMPTY_PROFILE, getCompletion, toFormValues } from "@/lib/profile";
 import { RESUME_BUCKET } from "@/lib/resume";
 import { createSupabaseServer } from "@/lib/supabase-server";
@@ -68,12 +67,12 @@ async function ProfileContent() {
         <h1 className="sr-only">Profile</h1>
       )}
       <ConnectedAccounts />
-      <ResumeUpload
+      <ProfileEditor
         userId={userId}
         hasResume={Boolean(row?.resume_pdf_path)}
         resumeUrl={resumeUrl}
+        profile={toFormValues(profile, email)}
       />
-      <ProfileForm profile={toFormValues(profile, email)} />
     </>
   );
 }
