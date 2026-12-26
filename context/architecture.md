@@ -57,7 +57,7 @@
 │       │   ├── find/route.ts              → Trigger Adzuna job discovery
 │       │   └── research/route.ts          → Trigger company research agent
 │       ├── resume/
-│       │   ├── generate/route.ts          → Generate base resume PDF from profile
+│       │   ├── generate/route.ts          → Generate a resume PDF from the saved profile
 │       │   └── extract/route.ts           → Extract profile data from uploaded resume PDF
 ├── agent/
 │   ├── adzuna.ts                          → Adzuna API job discovery + Gemini scoring
@@ -65,6 +65,8 @@
 │   ├── matcher.ts                         → Gemini job matching logic
 │   ├── extractor.ts                       → Gemini job description extraction + structuring
 │   ├── resume-extractor.ts                → Resume PDF text → Gemini → profile fields
+│   ├── resume-generator.ts                → Saved profile → Gemini → resume summary and bullets
+│   ├── log-failure.ts                     → Records agent failures in agent_logs
 │   └── types.ts                           → Agent-specific TypeScript types
 ├── actions/
 │   ├── auth.ts                            → Sign out
@@ -94,10 +96,13 @@
 │   │   ├── StatsBar.tsx
 │   │   ├── RecentActivity.tsx
 │   │   └── AnalyticsCharts.tsx
+│   ├── resume/
+│   │   └── ResumeDocument.tsx              → The resume PDF template (server only)
 │   ├── profile/
 │   │   ├── ProfileEditor.tsx               → Connects the resume card to the form
 │   │   ├── ProfileForm.tsx
 │   │   ├── ExtractResumeButton.tsx
+│   │   ├── GenerateResumeButton.tsx
 │   │   ├── ResumeUpload.tsx
 │   │   ├── ResumePreview.tsx
 │   │   ├── ConnectedAccounts.tsx
@@ -127,7 +132,8 @@
 │   ├── posthog-server.ts                  → PostHog server client
 │   ├── profile.ts                         → Profile validation, row mapping, completion
 │   ├── profile-form.ts                    → Reading the form and merging a resume into it
-│   ├── resume.ts                          → Resume bucket, path and size limit
+│   ├── resume.ts                          → Resume bucket, paths and size limit
+│   ├── resume-link.ts                     → Signed links to the stored resumes
 │   ├── resume-storage.ts                  → Browser upload of the resume PDF
 │   └── utils.ts                           → Shared utility functions
 ├── supabase/
@@ -234,17 +240,17 @@ ProfileEditor merges them into the form on screen
 Generating:
 
 ```
-User clicks Generate
+User clicks Generate Resume from Profile
         ↓
-API route in app/api/resume/
+POST app/api/resume/generate (no body; reads only the user's own saved profile)
         ↓
-Gemini processes content
+agent/resume-generator.ts: Gemini returns the summary and bullets
         ↓
-@react-pdf/renderer renders PDF buffer
+components/resume/ResumeDocument.tsx renders one A4 page
         ↓
-New PDF uploaded to Supabase Storage
+Uploaded to resumes/{user_id}/generated.pdf; the profile row is not changed
         ↓
-File path saved to profiles table
+The page shows a signed link to it
 ```
 
 ---
@@ -346,7 +352,8 @@ not stored; calculate them from the row.
 
 | Bucket  | Path                         | Contents                  |
 | ------- | ---------------------------- | ------------------------- |
-| resumes | resumes/{user_id}/resume.pdf | Current active resume PDF |
+| resumes | resumes/{user_id}/resume.pdf    | The resume the user uploaded    |
+| resumes | resumes/{user_id}/generated.pdf | The last resume generated       |
 
 Private bucket. Authenticated users only, own files only. Files are opened through signed URLs.
 

@@ -151,6 +151,27 @@ export function getCompletion(profile: ProfileFields): {
   };
 }
 
+/** What a saved profile still needs before a resume can be made from it, or null */
+export function getResumeGap(profile: ProfileFormValues): string | null {
+  const hasName = Boolean(profile.fullName.trim());
+  const { degree, field, institution } = profile.education;
+  const hasSubstance =
+    profile.skills.length > 0 ||
+    profile.workExperience.some(
+      (role) => role.companyName && role.jobTitle,
+    ) ||
+    Boolean(degree || field || institution);
+
+  const missing = [
+    hasName ? "" : "your full name",
+    hasSubstance ? "" : "a work role, a skill or your education",
+  ].filter(Boolean);
+
+  return missing.length === 0
+    ? null
+    : `Add ${missing.join(" and ")}, click Save Profile, then generate again.`;
+}
+
 const choice = <T extends readonly [string, ...string[]]>(
   values: T,
   label: string,

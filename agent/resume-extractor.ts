@@ -2,6 +2,7 @@ import "pdf-parse/worker";
 import { PDFParse } from "pdf-parse";
 import { z } from "zod";
 
+import { logFailure } from "@/agent/log-failure";
 import { createGemini, GEMINI_MODEL } from "@/lib/gemini";
 import {
   DEGREES,
@@ -10,7 +11,6 @@ import {
   REMOTE_PREFERENCES,
   WORK_AUTHORIZATIONS,
 } from "@/lib/profile-form";
-import { createSupabaseServer } from "@/lib/supabase-server";
 import { MAX_WORK_ROLES } from "@/lib/utils";
 import type { ResumeExtraction } from "@/types";
 
@@ -28,6 +28,11 @@ const UNREADABLE =
 const NOTHING_FOUND =
   "We couldn't find any profile details in this PDF. Please try a different file.";
 const FAILED = "Could not read your resume. Please try again.";
+
+const FAILURE = {
+  source: "agent/resume-extractor",
+  summary: "Resume extraction failed",
+};
 
 const text = z.string().trim().catch("");
 const list = z.array(text).catch([]);
@@ -176,23 +181,6 @@ function saidSomething(resume: ResumeExtraction): boolean {
   });
 }
 
-async function logFailure(userId: string, error: unknown): Promise<void> {
-  // Only the error itself: resume text must never reach a log
-  console.error("[agent/resume-extractor]", error);
-  try {
-    const supabase = await createSupabaseServer();
-    const reason = error instanceof Error ? error.message : "Unknown error";
-    const { error: logError } = await supabase.from("agent_logs").insert({
-      user_id: userId,
-      level: "error",
-      message: `Resume extraction failed: ${reason.slice(0, 300)}`,
-    });
-    if (logError) console.error("[agent/resume-extractor]", logError);
-  } catch (logError) {
-    console.error("[agent/resume-extractor]", logError);
-  }
-}
-
 export async function extractResume(
   pdf: Uint8Array,
   userId: string,
@@ -201,7 +189,7 @@ export async function extractResume(
   try {
     resumeText = await readPdfText(pdf);
   } catch (error) {
-    await logFailure(userId, error);
+    await logFailure(FAILURE, userId, error);
     return { success: false, error: UNREADABLE };
   }
 
@@ -238,7 +226,7 @@ export async function extractResume(
 
     return { success: true, data };
   } catch (error) {
-    await logFailure(userId, error);
+    await logFailure(FAILURE, userId, error);
     return { success: false, error: FAILED };
   }
 }

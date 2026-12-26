@@ -1,6 +1,6 @@
 "use client";
 
-import { CloudUpload, ExternalLink, FileText } from "lucide-react";
+import { CloudUpload, ExternalLink } from "lucide-react";
 import { unstable_rethrow } from "next/navigation";
 import {
   useRef,
@@ -13,6 +13,7 @@ import {
 import { saveResumePath } from "@/actions/profile";
 import { ExtractResumeButton } from "@/components/profile/ExtractResumeButton";
 import { CARD_CLASS } from "@/components/profile/field-styles";
+import { GenerateResumeButton } from "@/components/profile/GenerateResumeButton";
 import { MAX_RESUME_BYTES } from "@/lib/resume";
 import { uploadResume } from "@/lib/resume-storage";
 import type { ResumeExtraction } from "@/types";
@@ -24,6 +25,8 @@ type Props = {
   hasResume: boolean;
   /** Temporary link to the stored resume, when one could be made */
   resumeUrl: string | null;
+  /** The same, for the resume generated from the profile */
+  generatedUrl: string | null;
   onExtracted: (resume: ResumeExtraction) => void;
 };
 
@@ -31,6 +34,7 @@ export function ResumeUpload({
   userId,
   hasResume,
   resumeUrl,
+  generatedUrl,
   onExtracted,
 }: Props) {
   const inputRef = useRef<HTMLInputElement>(null);
@@ -121,12 +125,14 @@ export function ResumeUpload({
         tailored one from your details below.
       </p>
 
+      {/* ph-no-capture keeps the file name out of PostHog. It is needed here as well as
+          below: session recording reads the input's value */}
       <input
         ref={inputRef}
         type="file"
         accept="application/pdf,.pdf"
         onChange={handleChange}
-        className="hidden"
+        className="ph-no-capture hidden"
       />
       {/* The button inside is the keyboard control. Its click bubbles up to here.
           ph-no-capture keeps the file name out of PostHog */}
@@ -180,7 +186,7 @@ export function ResumeUpload({
           className="ph-no-capture mt-3 inline-flex items-center gap-1 text-sm font-semibold text-accent hover:opacity-80"
         >
           <ExternalLink aria-hidden className="size-4" />
-          View current resume
+          View uploaded resume
         </a>
       )}
       {(hasResume || uploadedName) && (
@@ -192,19 +198,7 @@ export function ResumeUpload({
         />
       )}
 
-      <div className="mt-6 flex flex-col items-start justify-between gap-3 border-t border-border pt-4 sm:flex-row sm:items-center">
-        <p className="text-sm text-text-secondary">
-          Need a fresh document based on the fields below?
-        </p>
-        {/* Generating arrives with feature 08 */}
-        <button
-          type="button"
-          className="flex h-10 cursor-pointer items-center gap-2 rounded-lg bg-accent px-5 text-sm font-semibold text-accent-foreground shadow-sm hover:opacity-90"
-        >
-          <FileText aria-hidden className="size-4 shrink-0" />
-          Generate Resume from Profile
-        </button>
-      </div>
+      <GenerateResumeButton initialUrl={generatedUrl} />
     </section>
   );
 }

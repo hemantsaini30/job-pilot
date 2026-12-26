@@ -48,6 +48,11 @@ traps that would cost time to rediscover. Edit or delete entries that are no lon
   network failures and call `unstable_rethrow` first so `redirect()` still works.
 - `next.config.ts` has `cacheComponents` and `partialPrefetching` on. Read the Next.js docs in
   `node_modules/next/dist/docs/` before writing data-fetching or request-time code.
+- Try server features under `next dev` as well as a build. 2026-12-26: the user's running dev server
+  ignored `serverExternalPackages` (failing on the `skia` `.node` file, then breaking every page),
+  while a freshly started one was fine. Restart the dev server after changing that setting.
+- Session recording reads input values, so a file input needs its own `ph-no-capture`, not only the
+  box around it.
 - `next/image`: `priority` is deprecated (use `preload` or `loading="eager"`). Only qualities 75 and
   90 are allowed.
 - Tailwind v4 runs through the `@tailwindcss/turbopack` loader. There is no PostCSS or Tailwind config.
@@ -72,6 +77,14 @@ traps that would cost time to rediscover. Edit or delete entries that are no lon
   `NEXT_PUBLIC_POSTHOG_HOST=` empty. `next start` still reads the Gemini key from `.env.local`.
 - Make test PDFs from HTML with headless Chrome (`--print-to-pdf`), and drive signed-in pages over
   Chrome's DevTools protocol with Node's built-in `WebSocket`. No test packages are needed.
+
+## Resume PDF (feature 08)
+
+- 2026-12-26: the user asked for one consistent, professional template with the same writing style on
+  every resume, and chose a separate file over replacing their upload.
+- Read generated PDFs, not just their text: `pdf-parse`'s `getScreenshot()` turns a page into a PNG.
+- The model got verb tense wrong until each role was sent with an explicit `tense`. Run generation a
+  few times before trusting a wording change.
 
 ## PostHog
 
@@ -100,6 +113,8 @@ feature comes up.
 
 ## Testing signed-in pages
 
+- The fake storage also needs `/object/list/<bucket>` (finding the generated resume) and
+  `/object/sign/...`.
 - Skip OAuth: point the build at a fake server on `127.0.0.1` and set the cookie
   `sb-127-auth-token` to `base64-` plus a base64url session with an HS256 token. The fake needs
   `/auth/v1/user`, `/rest/v1/...` and `/storage/v1/...` with CORS.
@@ -110,7 +125,7 @@ feature comes up.
 
 ## Open items (as of 2026-12-26)
 
-- Feature 07 is untried with a real resume on the hosted project. Whether the Gemini key is on the free
+- Features 07 and 08 are untried with real data on the hosted project. Whether the Gemini key is on the free
   tier is unknown.
 - 2026-12-25: feature 06 confirmed on the hosted project (a real save and first upload). Replacing
   a resume there, which needs the storage update policy, is still untried.

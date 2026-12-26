@@ -1,16 +1,8 @@
 import { FormSection } from "@/components/profile/FormSection";
 import { SelectField } from "@/components/profile/SelectField";
 import { TextField } from "@/components/profile/TextField";
+import { DEGREE_OPTIONS } from "@/lib/profile-form";
 import type { Education } from "@/types";
-
-const DEGREE_OPTIONS = [
-  { value: "high_school", label: "High School" },
-  { value: "associate", label: "Associate's" },
-  { value: "bachelor", label: "Bachelor's" },
-  { value: "master", label: "Master's" },
-  { value: "doctorate", label: "Doctorate" },
-  { value: "other", label: "Other" },
-];
 
 type Props = {
   education: Education;

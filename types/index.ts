@@ -45,3 +45,9 @@ export type ProfileFormValues = {
 
 /** What a resume said, in the form's own shape. An empty value means it said nothing */
 export type ResumeExtraction = Omit<ProfileFormValues, "email">;
+
+/** A role as printed on a generated resume: the profile's facts, with rewritten bullets */
+export type ResumeRole = WorkRole & { bullets: string[] };
+
+/** The parts of a generated resume that the model writes */
+export type ResumeWording = { summary: string; roles: ResumeRole[] };

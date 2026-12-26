@@ -11,6 +11,7 @@ type Props = {
   userId: string;
   hasResume: boolean;
   resumeUrl: string | null;
+  generatedUrl: string | null;
   profile: ProfileFormValues;
 };
 
@@ -19,6 +20,7 @@ export function ProfileEditor({
   userId,
   hasResume,
   resumeUrl,
+  generatedUrl,
   profile,
 }: Props) {
   const formRef = useRef<HTMLFormElement>(null);
@@ -44,6 +46,7 @@ export function ProfileEditor({
         userId={userId}
         hasResume={hasResume}
         resumeUrl={resumeUrl}
+        generatedUrl={generatedUrl}
         onExtracted={fillForm}
       />
       {/* The fields are uncontrolled, so a new key is what makes them take new values */}

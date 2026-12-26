@@ -141,17 +141,21 @@ Extract from Resume button — Gemini reads uploaded PDF and auto-fills profile 
 
 Generate a clean professional PDF resume from current profile data using Gemini.
 
+**UI:**
+
+- Generate Resume from Profile button, loading state, error message
+- View generated resume link, still there after a reload
+
 **Logic:**
 
 - POST /api/resume/generate
-- Reads current profile data from profiles table
-- Gemini generates professional resume content:
-  - Professional summary paragraph
-  - Polished work experience bullet points
-  - Clean professional language throughout
-- @react-pdf/renderer renders Gemini output into clean single-page PDF using renderToBuffer()
-- Buffer uploaded to Supabase Storage at resumes/{user_id}/resume.pdf with upsert: true
-- resume_pdf_path updated in profiles table
+- Reads the saved profile from the profiles table (not unsaved typing)
+- Needs a full name plus at least one work role, skill or education entry
+- Gemini writes only the summary and the work experience bullets. Every other fact is copied from
+  the profile
+- @react-pdf/renderer renders one fixed Classic template to a single A4 page using renderToBuffer()
+- Buffer uploaded to Supabase Storage at resumes/{user_id}/generated.pdf with upsert: true. The
+  uploaded resume.pdf and resume_pdf_path are never changed
 
 ---
 
