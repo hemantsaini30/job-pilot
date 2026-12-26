@@ -7,8 +7,8 @@ Update this file after every completed feature. Any AI agent reading this should
 ## Current Status
 
 **Phase:** 5 — Dashboard
-**Last completed:** 13 Company Research Agent
-**Next:** 14 Dashboard Page — Full UI
+**Last completed:** 17 Analytics Charts — PostHog Data
+**Next:** All 17 features are built. See Before Launch.
 
 ---
 
@@ -41,10 +41,10 @@ Update this file after every completed feature. Any AI agent reading this should
 
 ### Phase 5 — Dashboard
 
-- [ ] 14 Dashboard Page — Full UI
-- [ ] 15 Stats Bar — Real Data
-- [ ] 16 Recent Activity — Real Data
-- [ ] 17 Analytics Charts — PostHog Data
+- [x] 14 Dashboard Page — Full UI
+- [x] 15 Stats Bar — Real Data
+- [x] 16 Recent Activity — Real Data
+- [x] 17 Analytics Charts — PostHog Data
 
 ---
 
@@ -127,6 +127,40 @@ Update this file after every completed feature. Any AI agent reading this should
 - Feature 13 passed on 2026-12-26 with real Browserbase and Gemini calls, made-up jobs and profile, against
   Postgres and PostgREST 14 with the real migration, on a build and under `next dev`. A research took 40 to
   105 seconds with the website, about 6 without a match. Not yet tried on the hosted project.
+- `/dashboard` follows `context/designs/dashboard.png` with the design's own figures as mock data
+  (feature 14). The design wins over the build plan: the fourth card is "Jobs This Week" (not cover
+  letters) and the first chart is "Company Research Activity" (not resume tailoring).
+- Charts use `recharts` 3, with `react-is` pinned to the React version. Each has a hover tooltip and a
+  table for screen readers.
+- Added to the design: the incomplete profile banner (real profile data, with a "Complete your profile"
+  link, hidden when the profile is complete) and a Sign out link in the bottom margin.
+- Feature 14 matched the design to within about 2px at 1440px against a local stand-in for Supabase.
+- The four stat cards show the user's own jobs (feature 15); the charts are still mock.
+- "vs last week" (the user agreed, 2026-12-26) compares jobs found in the last 7 days with the 7 before:
+  the change in their number, and in points for the match rate. The badge is left out when the earlier
+  days have nothing to compare with, is red for a fall and gray for no change.
+- Companies Researched counts researched jobs, as the build plan says, so two jobs at one company count
+  twice. Avg. Match Rate ignores unscored jobs.
+- Feature 15 passed on 2026-12-26 against Postgres and PostgREST 14 with the real migration and a
+  1,000-row cap. Not yet tried on the hosted project.
+- Recent Activity shows the 5 newest of finished searches and researched jobs (feature 16). A search's
+  count is everything Adzuna returned, as in its banner, including jobs already saved. Running and
+  failed searches are left out.
+- Searches have green dots and research blue, as the build plan says, not the design's mix with purple.
+  Minutes read "mins", as drawn. Added to the design: an empty state with a "Find jobs" link and a
+  load error message.
+- Feature 16 passed on 2026-12-26 against Postgres and PostgREST 14 with the real migration. Not yet
+  tried on the hosted project.
+- The three charts read PostHog events (feature 17, the user's choice over the database, 2026-12-26).
+  One HogQL query serves all three, because PostHog runs only three queries at once for a project.
+- Jobs found counts `job_found` events over the last 30 days. Research counts researched jobs per day
+  over the last 7. Match scores cover all time, a boundary score goes in the higher range, and scores
+  under 50 are not shown, as the design has no range for them. Days are in UTC.
+- The charts can differ from the stat cards, which read the database: a job whose event never reached
+  PostHog is missing from them.
+- Each chart streams in on its own. Added to the design: loading, empty and load error messages.
+- Feature 17 passed on 2026-12-26 against a local stand-in for Supabase and PostHog. **No real query
+  has run**: it needs `POSTHOG_PERSONAL_API_KEY`, and no event is confirmed to reach project 844793.
 
 ---
 
@@ -141,6 +175,8 @@ Update this file after every completed feature. Any AI agent reading this should
 - Upload source maps to PostHog, or error stack traces stay minified.
 - Review homepage copy, images and the placeholder testimonial (see Notes).
 - Confirm in PostHog project 844793 that events arrive.
+- Move the dashboard query to a PostHog Endpoint before many users: PostHog advises against `/query`
+  in production, and its limits are shared by the whole project.
 
 ---
 
@@ -149,6 +185,7 @@ Update this file after every completed feature. Any AI agent reading this should
 - Homepage follows `context/designs/landing-page.png`. Added homepage color tokens plus the `bg-glow` and `bg-hatch` utilities in `app/globals.css`.
 - Inter is loaded with the `opsz` axis so large headings match the design.
 - `next.config.ts` allows image quality 90 for the product screenshots.
-- `/dashboard` is a placeholder (email and Sign out) until feature 14. The job details header also has Sign out. Profile and Find Jobs have none, so decide where it goes there before replacing the placeholder.
+- Sign out is at the foot of the dashboard and in the job details header. Profile and Find Jobs have
+  none.
 - `/privacy` and `/terms` are linked but not built yet.
 - The design's copy and images mention pasting a job link, resume tailoring, cover letters and LinkedIn sources, which are out of scope. The testimonial is placeholder content. Review before launch.

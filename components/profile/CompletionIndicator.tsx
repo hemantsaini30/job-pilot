@@ -1,4 +1,5 @@
 import { CircleAlert } from "lucide-react";
+import Link from "next/link";
 
 const RING_RADIUS = 58.5;
 const RING_WIDTH = 13;
@@ -9,9 +10,15 @@ const CAP_ANGLE = (RING_WIDTH / 2 / RING_RADIUS) * (180 / Math.PI);
 type Props = {
   percentage: number;
   missingFields: string[];
+  /** Where to fill the fields in, for a banner that is not already above the form */
+  profileHref?: string;
 };
 
-export function CompletionIndicator({ percentage, missingFields }: Props) {
+export function CompletionIndicator({
+  percentage,
+  missingFields,
+  profileHref,
+}: Props) {
   // Shortened by one cap at each end, so the painted arc covers exactly the percentage
   const arcLength = Math.max(
     (percentage / 100) * CIRCUMFERENCE - RING_WIDTH,
@@ -39,6 +46,14 @@ export function CompletionIndicator({ percentage, missingFields }: Props) {
             </li>
           ))}
         </ul>
+        {profileHref && (
+          <Link
+            href={profileHref}
+            className="mt-4 inline-block text-sm font-semibold text-accent hover:opacity-80"
+          >
+            Complete your profile
+          </Link>
+        )}
       </div>
       <div className="relative size-36 shrink-0">
         <svg

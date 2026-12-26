@@ -269,6 +269,11 @@ Filtering and paging the job list (`app/find-jobs/page.tsx`, `lib/job-list.ts`):
 - A range past the last row is a 416 error. PostgREST 14.0 sends it with a wrong `Content-Length`, so
   the `PGRST103` code never arrives. Do not branch on the code
 
+Figures over all of a user's jobs (`lib/dashboard.ts`):
+
+- PostgREST aggregates such as `avg()` are off by default on Supabase, so the scores are averaged in code
+- One request returns at most 1,000 rows, so read in pages with `count: "exact"` until all are in
+
 Saving search results — a listing the user already has is skipped, keeping its research:
 
 ```typescript
@@ -545,6 +550,22 @@ const answer = answerSchema.parse(JSON.parse(interaction.output_text ?? ""));
 
 ---
 
+## Recharts
+
+Version 3, used only by the dashboard (`components/dashboard/`).
+
+**Rules:**
+
+- Charts are Client Components that take their data as props
+- Size a chart with `responsive` and a height class on the chart itself. No `ResponsiveContainer`, no
+  inline style
+- `react-is` is a direct dependency on the same version as `react`. Without it `recharts` resolves an
+  old copy that does not recognise React 19 elements
+- Nothing is drawn until the browser has measured the chart, so give it a fixed height
+- Share axis and grid settings through `chart-styles.ts`
+
+---
+
 ## PostHog
 
 **Check first:** Check AGENTS.md for an installed PostHog skill. If a PostHog MCP server is configured — use it. The skill/MCP will have the latest client and server patterns.
@@ -591,6 +612,21 @@ after(() => posthog?.shutdown(3000).catch(() => {})); // required — ensures ev
 - Always include `userId` as a property on every server-side event
 - Call `posthog.identify(userId)` after login on client side
 - Call `posthog.reset()` on logout on client side
+
+### Reading Events (dashboard charts)
+
+`queryPostHog()` in `lib/posthog-query.ts` runs HogQL through `POST /api/projects/:id/query/`. The
+project ID comes from `posthog.json`.
+
+**Rules:**
+
+- Server only. It needs `POSTHOG_PERSONAL_API_KEY`, a personal key with the Query Read scope. The
+  public project key cannot read
+- Pass values as `{name}` placeholders, never inside the query text, and filter by `distinct_id`
+- Give every `SELECT` a `LIMIT`: an API query returns 100 rows by default
+- PostHog runs 3 queries at once for a project, so fetch related figures in one query
+- Send `refresh: "force_blocking"`, or a cached answer leaves out recent events
+- PostHog advises Endpoints over `/query` for production traffic
 
 ---
 

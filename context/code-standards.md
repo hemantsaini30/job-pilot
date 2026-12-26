@@ -257,6 +257,7 @@ All environment variables defined in `.env.local` for development. Never hardcod
 | `ADZUNA_APP_KEY`                       | lib/adzuna.ts         |
 | `NEXT_PUBLIC_POSTHOG_KEY`              | instrumentation*.ts, lib/posthog-*.ts |
 | `NEXT_PUBLIC_POSTHOG_HOST`             | instrumentation*.ts, lib/posthog-*.ts |
+| `POSTHOG_PERSONAL_API_KEY`             | lib/posthog-query.ts  |
 
 `NEXT_PUBLIC_` prefix means the variable is exposed to the browser. Never add `NEXT_PUBLIC_` to secret keys.
 
@@ -322,6 +323,7 @@ Approved dependencies for this project:
 - `pdf-parse` — Extract text from uploaded PDF
 - `zod` — Schema validation
 - `lucide-react` — Icons
+- `recharts`, `react-is` — Dashboard charts
 - `tailwindcss` — Styling
 - `shadcn/ui` components — UI primitives
 
