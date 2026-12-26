@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 940 228" width="940" height="228" font-family="Segoe UI, Helvetica, Arial, sans-serif" text-anchor="middle">
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#7C5CFC"/></marker></defs>
+<rect width="940" height="228" rx="14" fill="#F6F7FB"/>
+<rect x="24" y="24" width="196" height="72" rx="12" fill="#FFFFFF" stroke="#7C5CFC" stroke-width="1.5"/>
+<text x="122.0" y="55" font-size="16" font-weight="600" fill="#111827">1. Plan the files</text>
+<text x="122.0" y="77" font-size="13" fill="#6B7280">9 context files + designs</text>
+<path d="M224 60.0H252" stroke="#7C5CFC" stroke-width="2" fill="none" marker-end="url(#a)"/>
+<rect x="256" y="24" width="196" height="72" rx="12" fill="#FFFFFF" stroke="#E5E7EB" stroke-width="1.5"/>
+<text x="354.0" y="55" font-size="16" font-weight="600" fill="#111827">2. Think first</text>
+<text x="354.0" y="77" font-size="13" fill="#6B7280">/architect</text>
+<path d="M456 60.0H484" stroke="#7C5CFC" stroke-width="2" fill="none" marker-end="url(#a)"/>
+<rect x="488" y="24" width="196" height="72" rx="12" fill="#FFFFFF" stroke="#E5E7EB" stroke-width="1.5"/>
+<text x="586.0" y="55" font-size="16" font-weight="600" fill="#111827">3. Build the UI</text>
+<text x="586.0" y="77" font-size="13" fill="#6B7280">with mock data</text>
+<path d="M688 60.0H716" stroke="#7C5CFC" stroke-width="2" fill="none" marker-end="url(#a)"/>
+<rect x="720" y="24" width="196" height="72" rx="12" fill="#FFFFFF" stroke="#E5E7EB" stroke-width="1.5"/>
+<text x="818.0" y="55" font-size="16" font-weight="600" fill="#111827">4. Wire the logic</text>
+<text x="818.0" y="77" font-size="13" fill="#6B7280">real data and AI</text>
+<path d="M818.0 100V128" stroke="#7C5CFC" stroke-width="2" fill="none" marker-end="url(#a)"/>
+<rect x="720" y="132" width="196" height="72" rx="12" fill="#FFFFFF" stroke="#E5E7EB" stroke-width="1.5"/>
+<text x="818.0" y="163" font-size="16" font-weight="600" fill="#111827">5. Verify</text>
+<text x="818.0" y="185" font-size="13" fill="#6B7280">/review</text>
+<path d="M716 168.0H688" stroke="#7C5CFC" stroke-width="2" fill="none" marker-end="url(#a)"/>
+<rect x="488" y="132" width="196" height="72" rx="12" fill="#FFFFFF" stroke="#E5E7EB" stroke-width="1.5"/>
+<text x="586.0" y="163" font-size="16" font-weight="600" fill="#111827">6. Record it</text>
+<text x="586.0" y="185" font-size="13" fill="#6B7280">/imprint + tracker</text>
+<path d="M484 168.0H456" stroke="#7C5CFC" stroke-width="2" fill="none" marker-end="url(#a)"/>
+<rect x="256" y="132" width="196" height="72" rx="12" fill="#FFFFFF" stroke="#E5E7EB" stroke-width="1.5"/>
+<text x="354.0" y="163" font-size="16" font-weight="600" fill="#111827">7. Ship</text>
+<text x="354.0" y="185" font-size="13" fill="#6B7280">pull request, dev to main</text>
+</svg>
