@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useState, useTransition, type SubmitEvent } from "react";
 
 import { LABEL_CLASS } from "@/components/profile/field-styles";
+import { jobListUrl } from "@/lib/job-list";
 import type { JobSearchSummary } from "@/types";
 
 const INPUT_CLASS =
@@ -67,6 +68,13 @@ export function SearchControls() {
           return;
         }
         setMessage(describe(result.data));
+        // New jobs can rank below older ones by score, so show them where they are sure to be seen
+        if (result.data.saved > 0) {
+          router.replace(
+            jobListUrl({ query: "", match: "all", sort: "newest", page: 1 }),
+            { scroll: false },
+          );
+        }
         router.refresh();
       } catch (error) {
         console.error("[SearchControls]", error);

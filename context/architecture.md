@@ -126,6 +126,7 @@
 │   ├── browserbase.ts                     → Browserbase session creation + management
 │   ├── stagehand.ts                       → Stagehand initialisation with Browserbase session
 │   ├── adzuna.ts                          → Adzuna API client
+│   ├── job-list.ts                        → Find Jobs filters, sort and page, to and from the address
 │   ├── gemini.ts                          → Gemini client and model name
 │   ├── posthog-config.ts                  → Reads and validates the PostHog settings
 │   ├── posthog-logger.ts                  → PostHog Logs
@@ -170,6 +171,16 @@ Server Action in actions/
 Supabase DB write
         ↓
 Revalidate or redirect
+```
+
+### Browsing the Job List
+
+```
+User filters, sorts or changes page
+        ↓
+The address changes (?q=&match=&sort=&page=)
+        ↓
+app/find-jobs/page.tsx queries that page of jobs from Supabase
 ```
 
 ### Agent Operations (API Routes)

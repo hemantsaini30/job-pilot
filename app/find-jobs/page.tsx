@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
 
@@ -7,45 +8,73 @@ import { JobsPagination } from "@/components/find-jobs/JobsPagination";
 import { JobsTable } from "@/components/find-jobs/JobsTable";
 import { SearchControls } from "@/components/find-jobs/SearchControls";
 import { AppNavbar } from "@/components/layout/AppNavbar";
+import {
+  companyOrTitleContains,
+  jobListUrl,
+  JOBS_PER_PAGE,
+  readJobListView,
+} from "@/lib/job-list";
 import { createSupabaseServer } from "@/lib/supabase-server";
-import { formatTimeAgo } from "@/lib/utils";
-import type { JobListItem } from "@/types";
+import { formatTimeAgo, MATCH_THRESHOLD } from "@/lib/utils";
+import type { JobListItem, JobListView } from "@/types";
 
 export const metadata: Metadata = {
   title: "Find Jobs | JobPilot",
 };
 
-const PAGE_SIZE = 20;
+type Props = {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+};
 
-/** The page numbers to offer, with null standing for the ones skipped */
-function pageNumbers(lastPage: number): (number | null)[] {
-  if (lastPage <= 5) {
-    return Array.from({ length: lastPage }, (_, index) => index + 1);
+/** One page of the user's jobs as the view asks for it, with the count of all that match */
+async function fetchJobs(userId: string, view: JobListView) {
+  const supabase = await createSupabaseServer();
+  let request = supabase
+    .from("jobs")
+    .select("id, company, title, match_score, salary, found_at", {
+      count: "exact",
+    })
+    .eq("user_id", userId);
+
+  if (view.query) request = request.or(companyOrTitleContains(view.query));
+  // A job without a score is neither a high nor a low match
+  if (view.match === "high") {
+    request = request.gte("match_score", MATCH_THRESHOLD);
   }
-  return [1, 2, 3, null, lastPage];
+  if (view.match === "low") {
+    request = request.lt("match_score", MATCH_THRESHOLD);
+  }
+
+  // Every job from one search has the same found_at, so the date sorts list each search best first
+  const byScore = { ascending: false, nullsFirst: false };
+  request =
+    view.sort === "score"
+      ? request
+          .order("match_score", byScore)
+          .order("found_at", { ascending: false })
+      : request
+          .order("found_at", { ascending: view.sort === "oldest" })
+          .order("match_score", byScore);
+
+  const from = (view.page - 1) * JOBS_PER_PAGE;
+  // The id settles ties, so a job cannot appear on two pages
+  return request.order("id").range(from, from + JOBS_PER_PAGE - 1);
 }
 
-async function FindJobsContent() {
+async function FindJobsContent({ searchParams }: Props) {
   const supabase = await createSupabaseServer();
   const { data } = await supabase.auth.getClaims();
 
   if (!data?.claims) redirect("/login");
 
-  // Every job from one search has the same found_at, so this lists the latest search best first
-  const {
-    data: rows,
-    count,
-    error,
-  } = await supabase
-    .from("jobs")
-    .select("id, company, title, match_score, salary, found_at", {
-      count: "exact",
-    })
-    .eq("user_id", data.claims.sub)
-    .order("found_at", { ascending: false })
-    .order("match_score", { ascending: false, nullsFirst: false })
-    .order("id")
-    .limit(PAGE_SIZE);
+  const view = readJobListView(await searchParams);
+  const { data: rows, count, error } = await fetchJobs(data.claims.sub, view);
+
+  // A page past the end, from an old or edited address. The database answers with an empty page or
+  // an error, and that error cannot be told apart: PostgREST 14.0 cuts its reply short
+  if (view.page > 1 && (error || rows.length === 0)) {
+    redirect(jobListUrl({ ...view, page: 1 }));
+  }
 
   if (error) {
     console.error("[app/find-jobs]", error);
@@ -76,27 +105,50 @@ async function FindJobsContent() {
     foundAt: formatTimeAgo(row.found_at),
   }));
   const total = count ?? jobs.length;
-  const lastPage = Math.ceil(total / PAGE_SIZE);
+  const from = (view.page - 1) * JOBS_PER_PAGE + 1;
+  const isFiltered = view.query !== "" || view.match !== "all";
 
   return (
     <>
       <SearchControls />
-      <JobFilters />
-      <JobsTable jobs={jobs}>
+      <JobFilters view={view} />
+      <JobsTable
+        jobs={jobs}
+        emptyMessage={
+          isFiltered ? (
+            <>
+              No jobs match these filters.{" "}
+              <Link
+                href={jobListUrl({
+                  ...view,
+                  query: "",
+                  match: "all",
+                  page: 1,
+                })}
+                scroll={false}
+                className="font-semibold text-accent hover:opacity-80"
+              >
+                Clear filters
+              </Link>
+            </>
+          ) : (
+            "No jobs yet. Search above to find some."
+          )
+        }
+      >
         <JobsPagination
-          from={1}
-          to={jobs.length}
+          view={view}
+          from={from}
+          to={from + jobs.length - 1}
           total={total}
-          currentPage={1}
-          lastPage={lastPage}
-          pages={pageNumbers(lastPage)}
+          lastPage={Math.ceil(total / JOBS_PER_PAGE)}
         />
       </JobsTable>
     </>
   );
 }
 
-export default function FindJobsPage() {
+export default function FindJobsPage({ searchParams }: Props) {
   return (
     <>
       <AppNavbar />
@@ -106,7 +158,7 @@ export default function FindJobsPage() {
           <Suspense
             fallback={<p className="text-sm text-text-muted">Loading...</p>}
           >
-            <FindJobsContent />
+            <FindJobsContent searchParams={searchParams} />
           </Suspense>
         </div>
       </main>

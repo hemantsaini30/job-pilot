@@ -53,6 +53,16 @@ export type JobListItem = {
   foundAt: string;
 };
 
+/** How the Find Jobs list is filtered, ordered and paged. It lives in the page's address */
+export type JobListView = {
+  /** Matched against company and title. "" means no text filter */
+  query: string;
+  match: "all" | "high" | "low";
+  sort: "score" | "newest" | "oldest";
+  /** Counted from 1 */
+  page: number;
+};
+
 /** What one search did, for the message under the search fields */
 export type JobSearchSummary = {
   found: number;

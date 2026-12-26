@@ -267,6 +267,7 @@ Last updated: 2026-12-26
 
 **Pattern notes:**
 The search field has no border of its own. Dropdowns hide the native arrow and use `ChevronDown`.
+While the list loads, the search icon becomes a spinning `LoaderCircle` and the card is `aria-busy`.
 
 ### Jobs table
 
@@ -289,7 +290,8 @@ Last updated: 2026-12-26
 The company tile is `border-border-light bg-surface-neutral` with a `size-4` `Building2` icon. Below
 880px of width the table scrolls sideways inside its card. Rows do not link anywhere until feature 12.
 A missing salary ("Not listed") or score ("Not scored") is `text-text-muted`. With no jobs, the header
-stays above `px-6 py-10 text-center text-sm text-text-muted`. Under the pagination, a right-aligned
+stays above `px-6 py-10 text-center text-sm text-text-muted`. When filters hide everything, that
+line ends with a "Clear filters" link, `font-semibold text-accent hover:opacity-80`. Under the pagination, a right-aligned
 "Jobs by Adzuna" link: `border-t border-border px-4 py-2 sm:px-6`, link `h-[23px] min-w-[116px]
 text-xs font-medium text-text-secondary hover:text-accent`.
 
@@ -316,9 +318,13 @@ Last updated: 2026-12-26
 | Text — primary | button `text-sm font-medium text-text-label`; counts `font-semibold text-text-primary` |
 | Text — secondary | `text-sm text-text-secondary`; disabled `text-text-muted` |
 | Spacing | footer `px-6 py-4`; buttons `h-[34px] gap-2` |
-| Hover state | `enabled:hover:bg-surface-secondary` |
+| Hover state | `hover:bg-surface-secondary` |
 | Shadow | `shadow-sm` |
 | Accent usage | current page `bg-accent-muted text-accent` |
+
+**Pattern notes:**
+Buttons are links; a disabled Previous or Next is a `span` with `aria-disabled`. Below `sm` they
+show `ChevronLeft` and `ChevronRight` (`size-4`) with the word kept for screen readers.
 
 ### Icons
 
