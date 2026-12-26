@@ -7,14 +7,15 @@ import { CompletionIndicator } from "@/components/profile/CompletionIndicator";
 import { ConnectedAccounts } from "@/components/profile/ConnectedAccounts";
 import { ProfileEditor } from "@/components/profile/ProfileEditor";
 import { EMPTY_PROFILE, getCompletion, toFormValues } from "@/lib/profile";
-import { RESUME_BUCKET } from "@/lib/resume";
+import {
+  createResumeLink,
+  findGeneratedResumeLink,
+} from "@/lib/resume-link";
 import { createSupabaseServer } from "@/lib/supabase-server";
 
 export const metadata: Metadata = {
   title: "Profile | JobPilot",
 };
-
-const RESUME_LINK_SECONDS = 3600;
 
 async function ProfileContent() {
   const supabase = await createSupabaseServer();
@@ -50,14 +51,11 @@ async function ProfileContent() {
   const profile = row ?? EMPTY_PROFILE;
   const completion = getCompletion(profile);
 
-  let resumeUrl: string | null = null;
-  if (row?.resume_pdf_path) {
-    const signed = await supabase.storage
-      .from(RESUME_BUCKET)
-      .createSignedUrl(row.resume_pdf_path, RESUME_LINK_SECONDS);
-    if (signed.error) console.error("[app/profile]", signed.error);
-    resumeUrl = signed.data?.signedUrl ?? null;
-  }
+  const resumeUrl = row?.resume_pdf_path
+    ? await createResumeLink(supabase, row.resume_pdf_path)
+    : null;
+
+  const generatedUrl = await findGeneratedResumeLink(supabase, userId);
 
   return (
     <>
@@ -71,6 +69,7 @@ async function ProfileContent() {
         userId={userId}
         hasResume={Boolean(row?.resume_pdf_path)}
         resumeUrl={resumeUrl}
+        generatedUrl={generatedUrl}
         profile={toFormValues(profile, email)}
       />
     </>

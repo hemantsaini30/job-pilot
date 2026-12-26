@@ -172,6 +172,20 @@ The Secondary form button with `flex items-center gap-2` and a `Sparkles` icon (
 
 `ProfileEditor.tsx` renders nothing of its own: it wraps the resume card and the form.
 
+### Generate Resume block
+
+File: `components/profile/GenerateResumeButton.tsx`
+Last updated: 2026-12-26
+
+The foot of the resume card: `mt-6 border-t border-border pt-4`, with a `text-sm text-text-secondary`
+prompt and the Primary form button (`FileText` icon, `size-4`), stacked below `sm`. While busy it is
+disabled (`disabled:opacity-60`) and reads "Generating...". Under it, each `mt-3`: success
+`text-sm text-success-foreground` (`role="status"`), failure `text-sm text-error` (`role="alert"`),
+and the "View generated resume" Text link with `ExternalLink`, `ph-no-capture`.
+
+The resume PDF itself is not styled with these classes. Its one template is
+`components/resume/ResumeDocument.tsx` (see library-docs.md).
+
 ### Connected account row
 
 File: `components/profile/ConnectedAccounts.tsx`

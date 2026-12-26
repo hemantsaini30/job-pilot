@@ -7,6 +7,15 @@ export const EXPERIENCE_LEVELS = ["junior", "mid", "senior", "lead"] as const;
 export const REMOTE_PREFERENCES = ["remote", "onsite", "hybrid", "any"] as const;
 export const DEGREES = ["high_school", "associate", "bachelor", "master", "doctorate", "other"] as const;
 
+export const DEGREE_OPTIONS = [
+  { value: "high_school", label: "High School" },
+  { value: "associate", label: "Associate's" },
+  { value: "bachelor", label: "Bachelor's" },
+  { value: "master", label: "Master's" },
+  { value: "doctorate", label: "Doctorate" },
+  { value: "other", label: "Other" },
+];
+
 /** What the form holds as submitted: the dropdown values are not checked yet */
 export type ProfileFormInput = Omit<
   ProfileFormValues,

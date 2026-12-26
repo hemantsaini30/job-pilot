@@ -333,11 +333,15 @@ const url = data?.signedUrl;
 
 **Storage paths:**
 
-- Base resume: `resumes/{user_id}/resume.pdf` (bucket `resumes`, object path `{user_id}/resume.pdf`)
+- Uploaded resume: `resumes/{user_id}/resume.pdf` (bucket `resumes`, object path `{user_id}/resume.pdf`)
+- Generated resume: `resumes/{user_id}/generated.pdf`. Generating never touches the upload
 
 **Rules:**
 
-- Always use `upsert: true` for base resume uploads — overwrites existing file
+- Always use `upsert: true` for resume uploads — overwrites the earlier file
+- To see whether a file is there, use `list()`. `exists()` throws on any error it does not read as
+  "not found"
+- Sign links with `createResumeLink()` from `lib/resume-link.ts`
 - A user's PDF goes from the browser straight to Storage: a Server Action only accepts 1MB
 - Bucket, path and size limit live in `lib/resume.ts`
 - A signed URL grants access by itself. Give its link `ph-no-capture` so PostHog does not record it
@@ -796,51 +800,24 @@ after(() => posthog?.shutdown(3000).catch(() => {})); // required — ensures ev
 
 ### Resume PDF Generation
 
-```typescript
-import { renderToBuffer } from '@react-pdf/renderer'
-import { Document, Page, Text, View, StyleSheet } from '@react-pdf/renderer'
-
-const styles = StyleSheet.create({
-  page: { padding: 30, fontFamily: 'Helvetica' },
-  section: { marginBottom: 10 },
-  heading: { fontSize: 14, fontWeight: 'bold' },
-  text: { fontSize: 10 },
-})
-
-const ResumePDF = ({ profile }: { profile: Profile }) => (
-  <Document>
-    <Page size="A4" style={styles.page}>
-      <View style={styles.section}>
-        <Text style={styles.heading}>{profile.fullName}</Text>
-        <Text style={styles.text}>{profile.email}</Text>
-      </View>
-    </Page>
-  </Document>
-)
-
-// Generate buffer
-const buffer = await renderToBuffer(<ResumePDF profile={profile} />)
-
-// Upload directly to Supabase Storage
-await supabase.storage
-  .from('resumes')
-  .upload(`${userId}/resume.pdf`, buffer, {
-    contentType: 'application/pdf',
-    upsert: true
-  })
-```
-
-**Supported CSS properties:**
-Only use these — others are silently ignored:
-`padding, margin, fontSize, color, fontFamily, flexDirection, alignItems, justifyContent, borderRadius, width, height, fontWeight, textAlign, lineHeight`
+One template for every resume: `components/resume/ResumeDocument.tsx`, which exports
+`renderResumePdf()`. Gemini writes only the summary and bullets (`agent/resume-generator.ts`); every
+other fact is copied from the profile.
 
 **Rules:**
 
 - Server-side only — never import in client components
 - Always use `renderToBuffer` — not `renderToStream` or `PDFDownloadLink`
-- PDF generation only in `app/api/resume/` routes
 - Generated buffer uploaded directly to Supabase Storage — never written to disk
-- Always save the object path to DB after upload — the bucket is private
+- `lineHeight` is worked out from the element's own `fontSize` (default 18 when unset), so always set
+  the two together
+- Turn hyphenation off with `Font.registerHyphenationCallback`. A non-breaking space can force a
+  break inside a long word, which adds a hyphen anyway
+- The built-in Helvetica prints Windows-1252 characters only. Others come out as garbage, so clean or
+  refuse them before rendering
+- The PDF cannot read the CSS tokens: the template is black only, with no hex values
+- One page: the last bullets are dropped until it fits, then generation fails with a message
+- Next.js already leaves this package out of the server bundle
 
 ---
 

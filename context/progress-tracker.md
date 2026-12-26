@@ -6,9 +6,9 @@ Update this file after every completed feature. Any AI agent reading this should
 
 ## Current Status
 
-**Phase:** 2 — Profile Page
-**Last completed:** 07 AI Profile Extraction from Resume
-**Next:** 08 Resume PDF Generation from Profile
+**Phase:** 3 — Find Jobs Page
+**Last completed:** 08 Resume PDF Generation from Profile
+**Next:** 09 Find Jobs Page — Full UI
 
 ---
 
@@ -26,7 +26,7 @@ Update this file after every completed feature. Any AI agent reading this should
 - [x] 05 Profile Page — Full UI
 - [x] 06 Profile Save Logic
 - [x] 07 AI Profile Extraction from Resume
-- [ ] 08 Resume PDF Generation from Profile
+- [x] 08 Resume PDF Generation from Profile
 
 ### Phase 3 — Find Jobs Page
 
@@ -68,7 +68,7 @@ Update this file after every completed feature. Any AI agent reading this should
 - The four product events (`job_search_started`, `job_found`, `profile_completed`, `company_researched`) are added with their features (06, 10, 13).
 - There is no login design. `/login` follows `context/designs/login.png` (supplied by the user), except the sign-in half is centered vertically at their request. Its background is the `bg-glow-auth` utility. Added `--color-google-*` tokens for the Google logo.
 
-- `/profile` follows `context/designs/profile.png` and shows the signed-in user's row. Generate Resume and Connect LinkedIn still do nothing.
+- `/profile` follows `context/designs/profile.png` and shows the signed-in user's row. Connect LinkedIn still does nothing.
 - A complete profile has all 10: full name, phone, location, current title, experience level, years of experience, a skill, a work role (company and title), education (all four parts) and a job title sought. `getCompletion` in `lib/profile.ts` is the only definition.
 - Incomplete profiles can be saved. `profile_completed` fires when `is_complete` turns true.
 - The resume uploads from the browser to Storage as soon as it is picked (5MB); Save Profile saves only the form.
@@ -85,6 +85,12 @@ Update this file after every completed feature. Any AI agent reading this should
 - Extraction fills the form only. The resume wins where it says something: tags are added to, work experience and education are replaced, the rest stays, including unsaved typing. Work authorization, salary, remote preference, preferred locations and job titles sought are filled only when the resume states them.
 - Added to the design: the "Extract from Resume" button under the upload area.
 - Feature 07 passed on 2026-12-26 with real Gemini calls and made-up resumes, against a local stand-in for Supabase. A real resume on the hosted project is still untried.
+- A generated resume is saved as `generated.pdf`, beside the upload, so generating never replaces the user's file (the user's choice, 2026-12-26). This departs from the original spec.
+- Generating needs a full name plus a work role, skill or education entry, and uses the saved profile only.
+- Every generated resume uses one Classic template (one column, black, Helvetica) and one writing style: action verbs, present tense for the current job and past otherwise, no "I", dates as "Jan 2022 – Present". The user asked for consistency and a professional look.
+- Salary, work authorization, job preferences and industries are not printed. Roles are listed newest first. Gemini is not sent contact details.
+- The template cannot print characters outside Windows-1252 (for example Indian scripts or "Ł"): `₹` becomes INR, anything else unsupported is refused with a message.
+- Feature 08 passed on 2026-12-26 with real Gemini calls and made-up profiles, against a local stand-in for Supabase. A run on the hosted project is still untried.
 
 ---
 
@@ -92,7 +98,8 @@ Update this file after every completed feature. Any AI agent reading this should
 
 - Add a tracking consent notice and build `/privacy` and `/terms`.
 - Put the Gemini key on a billed project before real users: the free tier lets Google use and review resumes.
-- Limit how often one user can call the AI routes. `/api/resume/extract` has no limit.
+- Limit how often one user can call the AI routes. `/api/resume/extract` and `/api/resume/generate` have no limit.
+- Give the resume template a font that covers more scripts if users need names outside Windows-1252.
 - Upload source maps to PostHog, or error stack traces stay minified.
 - Review homepage copy, images and the placeholder testimonial (see Notes).
 - Confirm in PostHog project 844793 that events arrive.
