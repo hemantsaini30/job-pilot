@@ -62,7 +62,8 @@ Matches `ui-tokens.md`. The login card below is different on purpose; do not cop
 
 ### App page frame
 
-File: `app/profile/page.tsx`. `AppNavbar`, then `main` with `px-4 md:px-8 lg:px-12 py-8` around a
+Files: `app/profile/page.tsx`, `app/find-jobs/page.tsx`. Find Jobs uses the same frame at
+`max-w-[1332px]` with `gap-6`. `AppNavbar`, then `main` with `px-4 md:px-8 lg:px-12 py-8` around a
 `max-w-[936px]` column of cards with `gap-8`. The signed-in check and the cards sit inside
 `<Suspense>`.
 
@@ -222,6 +223,96 @@ Last updated: 2026-12-25
 | Hover state | none |
 | Shadow | `shadow-sm` |
 | Accent usage | none; missing-field tags `rounded-sm bg-error-lightest text-xs font-bold text-error-medium`, ring `stroke-error` on `stroke-error-light` |
+
+### Search card
+
+File: `components/find-jobs/SearchControls.tsx`
+Last updated: 2026-12-26
+
+| Property | Class |
+| --- | --- |
+| Background | `bg-surface` |
+| Border | `border border-border` |
+| Border radius | card `rounded-2xl`; input and button `rounded-lg`; banner `rounded-md` |
+| Text — primary | input `text-sm text-text-primary`; placeholder `text-text-primary/50` |
+| Text — secondary | label `LABEL_CLASS` (from the profile form) |
+| Spacing | card `p-6 gap-4`; label to input `gap-1.5`; input `h-[42px]`, button `h-10` |
+| Hover state | button `hover:opacity-90` |
+| Shadow | card, inputs and button `shadow-sm` |
+| Accent usage | button `bg-accent`, input focus ring |
+
+**Pattern notes:**
+The result banner is `border-success-light bg-success-lightest text-sm font-medium
+text-success-foreground` with a `Sparkles` icon in `text-success-alt`. Input icons are `size-4
+text-text-muted`. Inputs here are rounder (`rounded-lg`) than the profile form's, as each design shows.
+
+### Filter bar
+
+File: `components/find-jobs/JobFilters.tsx`
+Last updated: 2026-12-26
+
+| Property | Class |
+| --- | --- |
+| Background | `bg-surface` |
+| Border | `border border-border`; `sm:border-l` before the dropdowns |
+| Border radius | card `rounded-2xl`; dropdown `rounded-md` |
+| Text — primary | dropdown `text-sm font-medium`: filter `text-text-darkest`, sort `text-text-label` |
+| Text — secondary | search placeholder `text-text-primary/50` |
+| Spacing | search `h-[52px]`, dropdowns `h-[34px] gap-2` |
+| Hover state | none |
+| Shadow | card and dropdowns `shadow-sm` |
+| Accent usage | focus ring |
+
+**Pattern notes:**
+The search field has no border of its own. Dropdowns hide the native arrow and use `ChevronDown`.
+
+### Jobs table
+
+File: `components/find-jobs/JobsTable.tsx`
+Last updated: 2026-12-26
+
+| Property | Class |
+| --- | --- |
+| Background | `bg-surface`; header row `bg-surface-secondary` |
+| Border | card `border border-border`; rows `border-b border-border` |
+| Border radius | card `rounded-2xl overflow-hidden`; company tile `size-8 rounded-md` |
+| Text — primary | company `text-sm font-semibold text-text-primary`; role `font-medium text-text-dark` |
+| Text — secondary | header `text-xs font-semibold tracking-wider uppercase text-text-secondary`; salary `text-text-label`; date `text-text-secondary` |
+| Spacing | header `h-12`, row `h-[64.75px]`; cells `pl-6 pr-4`, first `pl-11` |
+| Hover state | row `hover:bg-surface-secondary` |
+| Shadow | `shadow-sm` |
+| Accent usage | none |
+
+**Pattern notes:**
+The company tile is `border-border-light bg-surface-neutral` with a `size-4` `Building2` icon. Below
+880px of width the table scrolls sideways inside its card. Rows do not link anywhere until feature 12.
+
+### Match score bar
+
+File: `components/find-jobs/MatchScoreBar.tsx`
+Last updated: 2026-12-26
+
+Track `h-1.5 w-[93px] rounded-full bg-border-light` with `text-sm font-semibold text-text-dark`
+beside it, `gap-2`. Fill from 90 `fill-success-alt`, from 80 `fill-info-medium`, below that
+`fill-warning`. The fill is an SVG `rect`, so a score needs no inline style. Use this component on
+the job details page too.
+
+### Pagination
+
+File: `components/find-jobs/JobsPagination.tsx`
+Last updated: 2026-12-26
+
+| Property | Class |
+| --- | --- |
+| Background | footer `bg-surface-secondary/50`; button `bg-surface` |
+| Border | `border border-border`; current page `border-accent-light` |
+| Border radius | `rounded-md` |
+| Text — primary | button `text-sm font-medium text-text-label`; counts `font-semibold text-text-primary` |
+| Text — secondary | `text-sm text-text-secondary`; disabled `text-text-muted` |
+| Spacing | footer `px-6 py-4`; buttons `h-[34px] gap-2` |
+| Hover state | `enabled:hover:bg-surface-secondary` |
+| Shadow | `shadow-sm` |
+| Accent usage | current page `bg-accent-muted text-accent` |
 
 ### Icons
 

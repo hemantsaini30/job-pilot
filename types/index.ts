@@ -43,6 +43,16 @@ export type ProfileFormValues = {
   preferredLocations: string;
 };
 
+/** One row of the Find Jobs table, with its values ready to print */
+export type JobListItem = {
+  id: string;
+  company: string;
+  title: string;
+  matchScore: number;
+  salary: string;
+  foundAt: string;
+};
+
 /** What a resume said, in the form's own shape. An empty value means it said nothing */
 export type ResumeExtraction = Omit<ProfileFormValues, "email">;
 
