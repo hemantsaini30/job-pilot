@@ -329,10 +329,29 @@ cards `mt-7` below it with `gap-6` (`gap-4` between reasoning and skills). `main
 | Excerpt note | under a cut-off description: `mt-4 border-t border-border pt-4`, `text-sm text-text-secondary`, then the Text link with `ExternalLink` |
 | Skill tags | `rounded-full px-[11.5px] py-1 text-xs font-medium gap-1`, icon `size-3`; matched `bg-success-lightest text-success-foreground` (`Check`), gap `bg-accent-muted text-accent` (`X`) |
 | Outline button | `h-[38px] rounded-lg border border-border px-[15px] text-sm font-medium`, `ExternalLink` `size-3.5` |
-| Research button | `h-9 rounded-lg bg-accent px-[15px] text-sm font-medium` |
+| Research button | `h-9 rounded-lg bg-accent px-[15px] text-sm font-medium`; busy `disabled:opacity-60`, "Researching..."; retry uses `RotateCw` |
 | Apply button | full width `min-h-11 rounded-lg bg-accent text-sm font-medium` |
 | Empty state | `py-12` centered; icon box `size-12 rounded-lg bg-surface-secondary`; title `mt-3 text-sm font-medium`; text `mt-1 max-w-[312px] text-sm text-text-muted` |
 | Back link | `text-sm font-medium text-text-secondary hover:text-accent gap-[5px]`, `ChevronLeft` `size-4` |
+
+### Company dossier
+
+Files: `components/job-details/CompanyResearch.tsx`, `CompanyDossier.tsx`, `ResearchButton.tsx`
+Last updated: 2026-12-26
+
+| Element | Class |
+| --- | --- |
+| Body of the card | `flex flex-col gap-6 p-6 wrap-break-word` |
+| Section | heading `text-xs font-semibold tracking-wide uppercase text-text-secondary`; content `mt-2`, the Body text above |
+| List | `list-disc space-y-1.5 pl-5 marker:text-text-muted` |
+| Tech tag | `rounded-full border border-border bg-surface-secondary px-[11.5px] py-1 text-xs font-medium text-text-dark` |
+| Highlight (Your Edge) | `rounded-lg bg-accent-muted p-4` |
+| Note (website not read) | `rounded-lg border border-border bg-surface-secondary p-4 text-sm text-text-secondary` |
+| Sources | `border-t border-border pt-4`; links `text-xs text-text-secondary hover:text-accent break-all`, `ExternalLink` `size-3` |
+| Empty section | `text-sm text-text-muted`, "Nothing found." |
+| Progress and errors | `basis-full text-sm` under the header: progress `text-text-secondary` (`role="status"`), failure `text-error` (`role="alert"`) |
+
+The design has only the empty state; the dossier follows the card's existing patterns.
 
 ### Account navbar
 

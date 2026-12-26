@@ -62,7 +62,8 @@
 │       │   └── extract/route.ts           → Extract profile data from uploaded resume PDF
 ├── agent/
 │   ├── adzuna.ts                          → Adzuna API job discovery + Gemini scoring
-│   ├── research.ts                        → Company research — Browserbase + Stagehand + Gemini
+│   ├── research.ts                        → Company research — the dossier, with Gemini
+│   ├── company-site.ts                    → Reads the company website — Browserbase + Stagehand
 │   ├── matcher.ts                         → Gemini job matching logic
 │   ├── extractor.ts                       → Gemini job description extraction + structuring
 │   ├── resume-extractor.ts                → Resume PDF text → Gemini → profile fields
@@ -122,6 +123,8 @@
 │       ├── MatchScore.tsx
 │       ├── JobDescription.tsx
 │       ├── CompanyResearch.tsx
+│       ├── CompanyDossier.tsx
+│       ├── ResearchButton.tsx
 │       └── JobActions.tsx
 ├── lib/
 │   ├── supabase-client.ts                 → Supabase browser client instance
@@ -129,6 +132,8 @@
 │   ├── supabase-proxy.ts                  → Session refresh used by proxy.ts
 │   ├── browserbase.ts                     → Browserbase session creation + management
 │   ├── stagehand.ts                       → Stagehand initialisation with Browserbase session
+│   ├── company-website.ts                 → Which search results and pages to read
+│   ├── dossier.ts                         → Dossier schema
 │   ├── adzuna.ts                          → Adzuna API client
 │   ├── job-list.ts                        → Find Jobs filters, sort and page, to and from the address
 │   ├── gemini.ts                          → Gemini client and model name
@@ -214,7 +219,9 @@ User clicks Research Company on job details page
         ↓
 API route in app/api/agent/research
         ↓
-Calls agent/research.ts
+Calls agent/research.ts, which calls agent/company-site.ts
+        ↓
+Browserbase Search finds the company's website
         ↓
 Single Browserbase session opens with Stagehand
         ↓
@@ -400,18 +407,6 @@ The code for both, and for `proxy.ts`, is in the Supabase section of library-doc
 
 ---
 
-## Browserbase Session Pattern
-
-```typescript
-// Company research session — single session, sequential page visits
-const session = await bb.sessions.create({
-  projectId: process.env.BROWSERBASE_PROJECT_ID!,
-  timeout: 120, // 2 minute session — visits 3-4 pages max
-});
-```
-
----
-
 ## Job Discovery Pattern
 
 **Adzuna API — job search**
@@ -437,43 +432,8 @@ const data = await response.json();
 
 ## Company Research Pattern
 
-```typescript
-// Single session — visits company homepage and sub pages sequentially
-const stagehand = new Stagehand({
-  env: "BROWSERBASE",
-  apiKey: process.env.BROWSERBASE_API_KEY!,
-  projectId: process.env.BROWSERBASE_PROJECT_ID!,
-  browserbaseSessionID: session.id,
-  // Model settings: see the Stagehand section of library-docs.md
-  modelName: `google/${GEMINI_MODEL}`,
-  modelClientOptions: { apiKey: process.env.GEMINI_API_KEY! },
-});
-
-await stagehand.init();
-const page = stagehand.page;
-
-// Clean company name and construct homepage URL
-const cleanName = companyName
-  .replace(/\s*(Inc\.?|LLC|Ltd\.?|Corp\.?|Co\.?).*$/i, "")
-  .trim()
-  .toLowerCase()
-  .replace(/\s+/g, "");
-
-const homepageUrl = `https://www.${cleanName}.com`;
-
-// Navigate and extract — graceful fallback if page not found
-try {
-  await page.goto(homepageUrl);
-  await page.waitForLoadState("networkidle");
-  const content = await stagehand.extract({ instruction: "..." });
-} catch (error) {
-  // Log and continue — Gemini will synthesize from what was found
-  await logAgentError(jobId, error);
-}
-
-// Always close session when done
-await stagehand.close();
-```
+One Browserbase session per research, with Stagehand 4. The code pattern and rules are in the
+Browserbase, Stagehand and Company Research sections of library-docs.md.
 
 ---
 
@@ -487,8 +447,8 @@ Rules the AI agent must never violate:
 - All Supabase server-side writes use `createSupabaseServer()` — never the browser client.
 - No hardcoded hex values or raw Tailwind color classes in components — use CSS variables from ui-tokens.md.
 - Every Stagehand action is wrapped in try/catch. Failures are logged to agent_logs, never thrown to crash the run.
-- Company research always returns a dossier — even if browser research fails, Gemini synthesizes from company name and job description alone. Never return empty.
-- Browserbase sessions are always closed with stagehand.close() when done — never leave sessions open.
+- A failed website read never stops company research: Gemini writes the dossier from the job and profile. An empty dossier is never saved.
+- Browserbase sessions are always closed with stagehand.close() and browser.close() — never leave sessions open.
 - Always scope Supabase queries to the current user_id — never query without a user filter.
 - Adzuna API always includes category=it-jobs — never search without this filter.
 - jobs.source is always 'search' or 'url' — never any other value.
