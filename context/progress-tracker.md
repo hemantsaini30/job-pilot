@@ -6,9 +6,9 @@ Update this file after every completed feature. Any AI agent reading this should
 
 ## Current Status
 
-**Phase:** 3 — Find Jobs Page
-**Last completed:** 10 Adzuna Job Discovery
-**Next:** 11 Filter + Sort + Pagination
+**Phase:** 4 — Job Details Page
+**Last completed:** 11 Filter + Sort + Pagination
+**Next:** 12 Job Details Page — Full UI
 
 ---
 
@@ -32,7 +32,7 @@ Update this file after every completed feature. Any AI agent reading this should
 
 - [x] 09 Find Jobs Page — Full UI
 - [x] 10 Adzuna Job Discovery
-- [ ] 11 Filter + Sort + Pagination
+- [x] 11 Filter + Sort + Pagination
 
 ### Phase 4 — Job Details Page
 
@@ -97,10 +97,15 @@ Update this file after every completed feature. Any AI agent reading this should
 - Every new listing is saved, whatever its score. One the user already has is not saved or scored again. A "strong match" is `MATCH_THRESHOLD` or more.
 - One Gemini call scores all the new listings of a search. If it fails, nothing is saved.
 - Adzuna sends only the start of each advert, so a matching title and level scores in the 70s even when no skills are named. Responsibilities, requirements and benefits are left empty; the job page shows the snippet.
-- The list shows the newest search first, best score first, 20 rows. Filter, sort and page buttons still do nothing (feature 11).
 - A search needs a job title, plus a profile with a skill, current title or work role.
 - Added to the design: the "Jobs by Adzuna" link under the list.
 - Feature 10 passed on 2026-12-26 with real Adzuna and Gemini calls against a stand-in for Supabase, and its rows were replayed into Postgres with the real migration. A search on the hosted project is still untried.
+- Filter, sort, text search and page live in the address (`?q=&match=&sort=&page=`); the server queries just that page. Rows still open nothing (feature 12).
+- The default sort is Match Score across all jobs, as the design and build plan show. Newest lists the latest search first, best score first (the order used before feature 11).
+- A search that saves new jobs switches the list to Newest with no filters, so they are not hidden below older, higher scores.
+- Added to the design: "No jobs match these filters" with a Clear filters link, a spinner in the filter box while loading, and arrows instead of "Previous" and "Next" on phones.
+- A page number past the end goes to page 1.
+- Feature 11 passed on 2026-12-26 against Postgres and PostgREST 14 with the real migration, with real searches. Not yet tried on the hosted project.
 
 ---
 

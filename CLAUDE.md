@@ -132,10 +132,14 @@ feature comes up.
   `{"autocapture_opt_out": false}`, so a "nothing sensitive was captured" test passes vacuously
   without it.
 - Run it with `next start -p 3100`; the user's dev server is usually on 3000.
+- For real query behaviour, have the fake server forward `/rest/v1` to a `postgrest/postgrest:v14.0`
+  container (pulled) on the `postgres:16` one, with the migration applied and HS256 `PGRST_JWT_SECRET`.
+- `next dev` allows one server per folder: copy the project (with `node_modules`) to the scratchpad.
+- Another session's headless Edge may hold port 9333. Pick a free DevTools port.
 
 ## Open items (as of 2026-12-26)
 
-- Feature 10 has not run on the hosted project yet.
+- Features 10 and 11 have not run on the hosted project yet.
 - The user reported feature 08 working (2026-12-26). A full resume extraction (07) on the hosted project
   is unconfirmed. Whether the Gemini key is on the free tier is unknown.
 - 2026-12-25: feature 06 confirmed on the hosted project (a real save and first upload). Replacing

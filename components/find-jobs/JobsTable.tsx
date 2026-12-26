@@ -15,11 +15,13 @@ const COLUMNS = [
 
 type Props = {
   jobs: JobListItem[];
+  /** Why the list is empty, shown in place of the rows */
+  emptyMessage: ReactNode;
   /** Printed under the rows, inside the same card. Left out when there are no jobs */
   children: ReactNode;
 };
 
-export function JobsTable({ jobs, children }: Props) {
+export function JobsTable({ jobs, emptyMessage, children }: Props) {
   return (
     <section
       aria-label="Jobs"
@@ -87,7 +89,7 @@ export function JobsTable({ jobs, children }: Props) {
       </div>
       {jobs.length === 0 ? (
         <p className="px-6 py-10 text-center text-sm text-text-muted">
-          No jobs yet. Search above to find some.
+          {emptyMessage}
         </p>
       ) : (
         <>

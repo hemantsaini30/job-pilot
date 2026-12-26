@@ -261,6 +261,14 @@ const { error } = await supabase
 - Use `.single()` when expecting exactly one row
 - After a migration, regenerate the types: `npx supabase gen types --lang typescript --remote --schema public > types/database.ts` (from Git Bash, so no BOM is added)
 
+Filtering and paging the job list (`app/find-jobs/page.tsx`, `lib/job-list.ts`):
+
+- Typed text goes into an `or()` filter only through `companyOrTitleContains()`. It quotes the value
+  and matches with `imatch`, because PostgREST reads every `*` in a `like` or `ilike` value as a wildcard
+- Order by `id` last, so a job cannot appear on two pages
+- A range past the last row is a 416 error. PostgREST 14.0 sends it with a wrong `Content-Length`, so
+  the `PGRST103` code never arrives. Do not branch on the code
+
 Saving search results — a listing the user already has is skipped, keeping its research:
 
 ```typescript
