@@ -7,8 +7,8 @@ Update this file after every completed feature. Any AI agent reading this should
 ## Current Status
 
 **Phase:** 3 — Find Jobs Page
-**Last completed:** 08 Resume PDF Generation from Profile
-**Next:** 09 Find Jobs Page — Full UI
+**Last completed:** 09 Find Jobs Page — Full UI
+**Next:** 10 Adzuna Job Discovery
 
 ---
 
@@ -30,7 +30,7 @@ Update this file after every completed feature. Any AI agent reading this should
 
 ### Phase 3 — Find Jobs Page
 
-- [ ] 09 Find Jobs Page — Full UI
+- [x] 09 Find Jobs Page — Full UI
 - [ ] 10 Adzuna Job Discovery
 - [ ] 11 Filter + Sort + Pagination
 
@@ -91,12 +91,15 @@ Update this file after every completed feature. Any AI agent reading this should
 - Salary, work authorization, job preferences and industries are not printed. Roles are listed newest first. Gemini is not sent contact details.
 - The template cannot print characters outside Windows-1252 (for example Indian scripts or "Ł"): `₹` becomes INR, anything else unsupported is refused with a message.
 - Feature 08 passed on 2026-12-26 with real Gemini calls and made-up profiles, against a local stand-in for Supabase. A run on the hosted project is still untried.
+- `/find-jobs` follows `context/designs/find-jobs.png` with mock data (feature 09). Nothing on it works yet: search is feature 10, filter, sort and pagination are 11, and rows open nothing until 12.
+- The design wins over the specs: no Source column, no "Jobs by Adzuna" credit, and score bars are green from 90, blue from 80 and orange below. `MATCH_THRESHOLD` (70) is still for the High and Low Match filter.
 
 ---
 
 ## Before Launch
 
 - Add a tracking consent notice and build `/privacy` and `/terms`.
+- Add the "Jobs by Adzuna" credit once the job list shows real Adzuna listings (feature 10).
 - Put the Gemini key on a billed project before real users: the free tier lets Google use and review resumes.
 - Limit how often one user can call the AI routes. `/api/resume/extract` and `/api/resume/generate` have no limit.
 - Give the resume template a font that covers more scripts if users need names outside Windows-1252.
@@ -112,5 +115,5 @@ Update this file after every completed feature. Any AI agent reading this should
 - Inter is loaded with the `opsz` axis so large headings match the design.
 - `next.config.ts` allows image quality 90 for the product screenshots.
 - `/dashboard` is a placeholder (email and Sign out) until feature 14. It holds the only Sign out button, so give Sign out a new home before replacing it.
-- `/find-jobs`, `/privacy` and `/terms` are linked but not built yet.
+- `/privacy` and `/terms` are linked but not built yet.
 - The design's copy and images mention pasting a job link, resume tailoring, cover letters and LinkedIn sources, which are out of scope. The testimonial is placeholder content. Review before launch.

@@ -34,8 +34,9 @@ traps that would cost time to rediscover. Edit or delete entries that are no lon
 - Forced line breaks that mimic the design use `min-[1376px]:block`; below that the columns are
   too narrow for them.
 
-- App page designs are 2x exports (`profile.png` is 1470 CSS px wide). Compare by screenshotting at
-  that width and scale 2, then matching edge positions, not only by eye.
+- App page designs differ in scale: `profile.png` is 2x (1470 CSS px wide), `find-jobs.png` is 4x (1440
+  wide). Screenshot at the same width and scale, then compare edges and text boxes by pixel (Pillow is
+  installed), not only by eye.
 
 ## Technical notes
 
@@ -100,7 +101,6 @@ traps that would cost time to rediscover. Edit or delete entries that are no lon
 These were put to the user on 2026-12-25 and not explicitly confirmed. Confirm each one when its
 feature comes up.
 
-- Match score colors: follow `ui-tokens.md` (green from 70), not `ui-rules.md` (green from 80).
 - Dashboard: use "Jobs This Week" and "Company Research Activity" from the overview, not the cover
   letter and resume tailoring items in the build plan.
 - Stagehand: follow `library-docs.md` over `architecture.md`, after checking the current API.
@@ -125,8 +125,8 @@ feature comes up.
 
 ## Open items (as of 2026-12-26)
 
-- Features 07 and 08 are untried with real data on the hosted project. Whether the Gemini key is on the free
-  tier is unknown.
+- The user reported feature 08 working (2026-12-26). A full resume extraction (07) on the hosted project
+  is unconfirmed. Whether the Gemini key is on the free tier is unknown.
 - 2026-12-25: feature 06 confirmed on the hosted project (a real save and first upload). Replacing
   a resume there, which needs the storage update policy, is still untried.
 - A tag typed into Skills or Industries but not added with Add or Enter is dropped on save.
