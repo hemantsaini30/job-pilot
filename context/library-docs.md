@@ -500,7 +500,8 @@ const stagehand = new Stagehand({
   apiKey: process.env.BROWSERBASE_API_KEY!,
   projectId: process.env.BROWSERBASE_PROJECT_ID!,
   browserbaseSessionID: session.id,
-  model: { modelName: "openai/gpt-4o", apiKey: process.env.OPENAI_API_KEY! },
+  // Check that the installed Stagehand accepts this model before feature 13
+  model: { modelName: `google/${GEMINI_MODEL}`, apiKey: process.env.GEMINI_API_KEY! },
   disablePino: true,
 });
 
@@ -654,14 +655,12 @@ Experience: ${profile.years_experience} years, level ${profile.experience_level}
 Skills: ${profile.skills.join(", ")}
 Work history: ${JSON.stringify(profile.work_experience)}`;
 
-const response = await openai.chat.completions.create({
-  model: "gpt-4o",
-  response_format: { type: "json_object" },
-  temperature: 0.4,
-  messages: [
-    { role: "system", content: systemPrompt },
-    { role: "user", content: userPrompt },
-  ],
+const interaction = await createGemini().interactions.create({
+  model: GEMINI_MODEL,
+  system_instruction: systemPrompt,
+  input: userPrompt,
+  response_format: { type: "text", mime_type: "application/json", schema: DOSSIER_SCHEMA },
+  store: false,
 });
 ```
 
@@ -684,62 +683,59 @@ const response = await openai.chat.completions.create({
 - Always use `extract()` with a Zod schema — never parse raw HTML or use regex
 - Always wrap every `act()` and `extract()` in try/catch
 - Always call `await stagehand.close()` when done — ends the Browserbase session
-- Model is always `gpt-4o` — never use other models
-- Temperature is `0.4` for synthesis — grounded but flexible enough to make real connections
+- Model is always `GEMINI_MODEL` from `lib/gemini.ts`
 - Max 3 sub-pages — never exceed this on free plan
 - Always close session in finally block — never leave sessions open even if research fails
 - Job description and profile always come from DB — never re-fetch via browser
 - If browser research returns empty — still run synthesis with job + profile only
 - yourEdge, gapsToAddress, and smartQuestions are the most valuable fields — never skip them
 
-## OpenAI GPT-4o
+## Google Gemini
 
-**Check first:** Check AGENTS.md for an installed OpenAI skill. The skill will have the latest API patterns and model capabilities.
+**Check first:** Check AGENTS.md for an installed Gemini skill. Model names and parameters change often, so
+read the current docs at https://aistudio.google.com/docs before writing a new call.
+
+Chosen on 2026-12-26 instead of OpenAI (OpenAI shuts `gpt-4o` down on 2027-01-14).
+
+`lib/gemini.ts` owns the model name (`GEMINI_MODEL`, now `gemini-3.5-flash-lite`) and the client.
 
 ### Structured JSON Response
 
 ```typescript
-import OpenAI from "openai";
+import { z } from "zod";
+import { createGemini, GEMINI_MODEL } from "@/lib/gemini";
 
-const openai = new OpenAI({ apiKey: process.env.OPENAI_API_KEY! });
-
-const response = await openai.chat.completions.create({
-  model: "gpt-4o",
-  response_format: { type: "json_object" },
-  temperature: 0.3,
-  messages: [
-    {
-      role: "system",
-      content: "You are a job matching assistant. Return only valid JSON.",
+const interaction = await createGemini().interactions.create(
+  {
+    model: GEMINI_MODEL,
+    system_instruction: "Rules for the task",
+    input: "The data",
+    response_format: {
+      type: "text",
+      mime_type: "application/json",
+      schema: z.toJSONSchema(answerSchema),
     },
-    {
-      role: "user",
-      content: `Your prompt here`,
-    },
-  ],
-});
+    generation_config: { max_output_tokens: 8192 },
+    store: false,
+  },
+  { timeout_ms: 60_000 },
+);
 
-const result = JSON.parse(response.choices[0].message.content!);
+const answer = answerSchema.parse(JSON.parse(interaction.output_text ?? ""));
 ```
-
-**Temperature settings:**
-
-- `0.3` — matching, scoring, extraction, research synthesis — deterministic results
-- `0.7` — resume generation — natural variation
-
-**Max tokens:**
-
-- Job matching + scoring: `300`
-- Company research synthesis: `800`
-- Resume generation: `1000`
-- Profile extraction from resume: `800`
 
 **Rules:**
 
-- Model string is always `'gpt-4o'` — never use other model names
-- Always use `response_format: { type: 'json_object' }` for structured data
-- Always parse `response.choices[0].message.content` as string — even with json_object it returns a string
-- Always validate parsed JSON before using — wrap in try/catch
+- Always `store: false` — Google keeps requests by default, and ours hold personal details
+- Do not send `temperature`, `top_p` or `top_k` — deprecated for Gemini 3 and later. Put the rules in
+  `system_instruction` instead
+- Always validate the answer with Zod. Strip the `default` entries `z.toJSONSchema` adds (see
+  `agent/resume-extractor.ts`)
+- A fixed-choice field cannot offer `""`. Offer a placeholder such as `not_stated`, and remove it from the
+  whole answer, because the model also writes it into plain text fields
+- Server only. The key is `GEMINI_API_KEY`, never `NEXT_PUBLIC_`
+- On the free tier Google may use and review what is sent, so real users' data needs a billed project
+- Never log the prompt or the answer
 - Match threshold is always `MATCH_THRESHOLD` from `lib/utils.ts` — never hardcode 70
 - Company research synthesis must always return a complete dossier — never return empty even if browser research failed
 
@@ -854,26 +850,23 @@ Only use these — others are silently ignored:
 
 ### Extract Text from Uploaded Resume
 
+Version 2 has a class API, not the old `pdf(buffer)` function.
+
 ```typescript
-import pdf from "pdf-parse";
+import "pdf-parse/worker"; // must come before pdf-parse
+import { PDFParse } from "pdf-parse";
 
-// In API route handling resume upload
-export async function POST(req: NextRequest) {
-  const formData = await req.formData();
-  const file = formData.get("resume") as File;
-  const arrayBuffer = await file.arrayBuffer();
-  const buffer = Buffer.from(arrayBuffer);
-
-  const pdfData = await pdf(buffer);
-  const extractedText = pdfData.text; // raw text content
-
-  // Send to GPT-4o for structured extraction
+const parser = new PDFParse({ data: bytes }); // Uint8Array
+try {
+  const result = await parser.getText({ pageJoiner: "" }); // no "1 of 2" markers
+} finally {
+  await parser.destroy();
 }
 ```
 
 **Rules:**
 
 - Server-side only — never import in client components
-- `pdfData.text` is raw unformatted text — GPT-4o handles the structure extraction
-- Always handle parse errors — some PDFs are image-based and return empty text
-- If `pdfData.text` is empty or very short — return error to user: "Could not extract text from this PDF. Please try a different file."
+- `pdf-parse` and `@napi-rs/canvas` stay in `serverExternalPackages` in `next.config.ts`
+- Always handle parse errors — corrupt and password-protected files throw
+- Under 100 characters of text means a scanned image. Return: "Could not extract text from this PDF. Please try a different file."

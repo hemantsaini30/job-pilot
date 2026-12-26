@@ -1,7 +1,12 @@
 "use client";
 
 import { unstable_rethrow } from "next/navigation";
-import { useState, useTransition, type FormEvent } from "react";
+import {
+  useState,
+  useTransition,
+  type FormEvent,
+  type Ref,
+} from "react";
 
 import { saveProfile } from "@/actions/profile";
 import { EducationFields } from "@/components/profile/EducationFields";
@@ -14,9 +19,10 @@ import type { ProfileFormValues } from "@/types";
 
 type Props = {
   profile: ProfileFormValues;
+  ref: Ref<HTMLFormElement>;
 };
 
-export function ProfileForm({ profile }: Props) {
+export function ProfileForm({ profile, ref }: Props) {
   const [isSaving, startSaving] = useTransition();
   const [result, setResult] = useState<{
     success: boolean;
@@ -44,7 +50,7 @@ export function ProfileForm({ profile }: Props) {
   }
 
   return (
-    <form onSubmit={handleSubmit} className={CARD_CLASS}>
+    <form ref={ref} onSubmit={handleSubmit} className={CARD_CLASS}>
       <h2 className="text-xl font-bold text-text-primary">
         Profile Information
       </h2>

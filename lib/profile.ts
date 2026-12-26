@@ -1,6 +1,12 @@
 import { z } from "zod";
 
-import { MAX_WORK_ROLES } from "@/lib/utils";
+import {
+  EXPERIENCE_LEVELS,
+  isFilledRole,
+  readProfileForm,
+  REMOTE_PREFERENCES,
+  WORK_AUTHORIZATIONS,
+} from "@/lib/profile-form";
 import type { ProfileFormValues } from "@/types";
 import type { Tables } from "@/types/database";
 
@@ -45,10 +51,6 @@ export const EMPTY_PROFILE: ProfileFields = {
   salary_expectation: null,
   preferred_locations: [],
 };
-
-const WORK_AUTHORIZATIONS = ["citizen", "permanent_resident", "visa_required"] as const;
-const EXPERIENCE_LEVELS = ["junior", "mid", "senior", "lead"] as const;
-const REMOTE_PREFERENCES = ["remote", "onsite", "hybrid", "any"] as const;
 
 // jsonb columns are untyped, so each value falls back to empty instead of breaking the page
 const storedText = z.string().catch("");
@@ -217,61 +219,14 @@ function splitList(value: string): string[] {
 export function parseProfileForm(
   formData: FormData,
 ): { success: true; fields: ProfileFields } | { success: false; error: string } {
-  const text = (name: string): string => {
-    const value = formData.get(name);
-    return typeof value === "string" ? value.trim() : "";
-  };
-  const tags = (name: string): string[] =>
-    formData
-      .getAll(name)
-      .filter((value) => typeof value === "string")
-      .map((value) => value.trim())
-      .filter(Boolean);
-
-  const parsed = formSchema.safeParse({
-    fullName: text("fullName"),
-    phone: text("phone"),
-    location: text("location"),
-    linkedinUrl: text("linkedinUrl"),
-    portfolioUrl: text("portfolioUrl"),
-    workAuthorization: text("workAuthorization"),
-    currentTitle: text("currentTitle"),
-    experienceLevel: text("experienceLevel"),
-    yearsExperience: text("yearsExperience"),
-    skills: tags("skills"),
-    industries: tags("industries"),
-    workExperience: Array.from({ length: MAX_WORK_ROLES }, (_, index) => {
-      const role = `workExperience.${index}`;
-      const isCurrent = formData.get(`${role}.isCurrent`) === "on";
-      return {
-        companyName: text(`${role}.companyName`),
-        jobTitle: text(`${role}.jobTitle`),
-        startDate: text(`${role}.startDate`),
-        endDate: isCurrent ? "" : text(`${role}.endDate`),
-        isCurrent,
-        responsibilities: text(`${role}.responsibilities`),
-      };
-    }),
-    education: {
-      degree: text("education.degree"),
-      field: text("education.field"),
-      institution: text("education.institution"),
-      year: text("education.year"),
-    },
-    jobTitlesSeeking: text("jobTitlesSeeking"),
-    remotePreference: text("remotePreference"),
-    salaryExpectation: text("salaryExpectation"),
-    preferredLocations: text("preferredLocations"),
-  });
+  const parsed = formSchema.safeParse(readProfileForm(formData));
 
   if (!parsed.success) {
     return { success: false, error: parsed.error.issues[0].message };
   }
 
   const form = parsed.data;
-  const roles = form.workExperience.filter((role) =>
-    Object.values(role).some(Boolean),
-  );
+  const roles = form.workExperience.filter(isFilledRole);
   const hasEducation = Object.values(form.education).some(Boolean);
 
   return {

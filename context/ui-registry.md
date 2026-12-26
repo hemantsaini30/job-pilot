@@ -160,6 +160,18 @@ two lines of text between empty, uploading and uploaded. Anything showing a sign
 name takes `ph-no-capture`, which keeps it out of PostHog. Dropdowns start with an empty "Select..."
 option.
 
+### Extract from Resume button
+
+File: `components/profile/ExtractResumeButton.tsx`
+Last updated: 2026-12-26
+
+The Secondary form button with `flex items-center gap-2` and a `Sparkles` icon (`size-4 text-accent`),
+`mt-4` below the upload area. While busy it is disabled and reads "Extracting...". Success is
+`mt-2 text-sm text-success-foreground` with `role="status"`; failure `mt-2 text-sm text-error` with
+`role="alert"`. Shown only when a resume is stored.
+
+`ProfileEditor.tsx` renders nothing of its own: it wraps the resume card and the form.
+
 ### Connected account row
 
 File: `components/profile/ConnectedAccounts.tsx`

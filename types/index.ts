@@ -42,3 +42,6 @@ export type ProfileFormValues = {
   salaryExpectation: string;
   preferredLocations: string;
 };
+
+/** What a resume said, in the form's own shape. An empty value means it said nothing */
+export type ResumeExtraction = Omit<ProfileFormValues, "email">;
