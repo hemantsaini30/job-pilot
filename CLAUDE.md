@@ -20,6 +20,9 @@ traps that would cost time to rediscover. Edit or delete entries that are no lon
   for conflicts, and merge only if there are none. The steps are in `.claude/commands/dev-pr.md`
   (`/dev-pr`); follow them when asked to commit or push.
 
+- 2026-12-26: `README.md` leads with how the app was planned and then built with Claude Code. Its
+  screenshots (`docs/readme/`) use made-up data. Update its "Status and known limits" when that changes.
+
 ## UI workflow that worked
 
 - `landing-page.png` is a 4x export: divide its pixels by 4 to get CSS pixels. It is 1448 wide,
