@@ -48,6 +48,8 @@ traps that would cost time to rediscover. Edit or delete entries that are no lon
   network failures and call `unstable_rethrow` first so `redirect()` still works.
 - `next.config.ts` has `cacheComponents` and `partialPrefetching` on. Read the Next.js docs in
   `node_modules/next/dist/docs/` before writing data-fetching or request-time code.
+- Session recording reads input values, so a file input needs its own `ph-no-capture`, not only the
+  box around it.
 - `next/image`: `priority` is deprecated (use `preload` or `loading="eager"`). Only qualities 75 and
   90 are allowed.
 - Tailwind v4 runs through the `@tailwindcss/turbopack` loader. There is no PostCSS or Tailwind config.

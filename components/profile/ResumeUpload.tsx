@@ -121,12 +121,14 @@ export function ResumeUpload({
         tailored one from your details below.
       </p>
 
+      {/* ph-no-capture keeps the file name out of PostHog. It is needed here as well as
+          below: session recording reads the input's value */}
       <input
         ref={inputRef}
         type="file"
         accept="application/pdf,.pdf"
         onChange={handleChange}
-        className="hidden"
+        className="ph-no-capture hidden"
       />
       {/* The button inside is the keyboard control. Its click bubbles up to here.
           ph-no-capture keeps the file name out of PostHog */}

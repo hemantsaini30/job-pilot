@@ -157,7 +157,7 @@ While busy, the button is disabled (`disabled:opacity-60`) and its label changes
 "Uploading..."). Success uses `role="status"`, failure `role="alert"`, in plain words. A failed load
 shows the error card with no form, so nothing can be saved over. The upload area changes only its
 two lines of text between empty, uploading and uploaded. Anything showing a signed URL or a file
-name takes `ph-no-capture`, which keeps it out of PostHog. Dropdowns start with an empty "Select..."
+name takes `ph-no-capture`, which keeps it out of PostHog, and so does a file input itself. Dropdowns start with an empty "Select..."
 option.
 
 ### Extract from Resume button
