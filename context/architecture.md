@@ -98,7 +98,13 @@
 │   ├── dashboard/
 │   │   ├── StatsBar.tsx
 │   │   ├── RecentActivity.tsx
-│   │   └── AnalyticsCharts.tsx
+│   │   ├── AnalyticsChart.tsx              → Streams one chart in
+│   │   ├── ChartCard.tsx                   → Chart title, messages and screen reader table
+│   │   ├── CompanyResearchChart.tsx
+│   │   ├── JobsFoundChart.tsx
+│   │   ├── MatchScoreChart.tsx
+│   │   ├── ChartTooltip.tsx
+│   │   └── chart-styles.ts                 → Shared axis and grid settings
 │   ├── resume/
 │   │   └── ResumeDocument.tsx              → The resume PDF template (server only)
 │   ├── profile/
@@ -135,11 +141,13 @@
 │   ├── company-website.ts                 → Which search results and pages to read
 │   ├── dossier.ts                         → Dossier schema
 │   ├── adzuna.ts                          → Adzuna API client
+│   ├── dashboard.ts                       → Dashboard stats, recent activity and charts
 │   ├── job-list.ts                        → Find Jobs filters, sort and page, to and from the address
 │   ├── gemini.ts                          → Gemini client and model name
 │   ├── posthog-config.ts                  → Reads and validates the PostHog settings
 │   ├── posthog-logger.ts                  → PostHog Logs
 │   ├── posthog-server.ts                  → PostHog server client
+│   ├── posthog-query.ts                   → Reads events back with HogQL
 │   ├── profile.ts                         → Profile validation, row mapping, completion
 │   ├── profile-form.ts                    → Reading the form and merging a resume into it
 │   ├── resume.ts                          → Resume bucket, paths and size limit

@@ -114,3 +114,30 @@ export type CompanyDossier = {
   /** The pages that were read. Empty when the company's website could not be */
   sources: string[];
 };
+
+/** One figure in the dashboard's stats row */
+export type DashboardStat = {
+  label: string;
+  value: string;
+  /** The change on the week before, shown in the badge. Left out when there is nothing to compare */
+  trend?: number;
+  note: string;
+};
+
+/** One line of the dashboard's Recent Activity, with its time ready to print */
+export type ActivityItem = {
+  id: string;
+  /** The color of its dot */
+  tone: "info" | "success";
+  title: string;
+  time: string;
+};
+
+/** One bar or point of a dashboard chart */
+export type ChartPoint = { label: string; value: number };
+
+export type DashboardCharts = {
+  jobsFound: ChartPoint[];
+  matchScores: ChartPoint[];
+  research: ChartPoint[];
+};

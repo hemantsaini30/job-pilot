@@ -42,8 +42,8 @@ After building any component — update this file with the component name, file 
 
 ### Standard card (use this on app pages)
 
-File: `app/dashboard/page.tsx` (placeholder until feature 14)
-Last updated: 2026-12-25
+Files: `components/dashboard/`, the load error card in `app/profile/page.tsx`
+Last updated: 2026-12-26
 
 | Property | Class |
 | --- | --- |
@@ -59,6 +59,33 @@ Last updated: 2026-12-25
 
 **Pattern notes:**
 Matches `ui-tokens.md`. The login card below is different on purpose; do not copy it onto app pages.
+
+### Dashboard
+
+Files: `app/dashboard/page.tsx`, `components/dashboard/`
+Last updated: 2026-12-26
+
+`main` is `px-4 md:px-8 lg:pl-[49px] lg:pr-[55px] pt-8 pb-3.5` with `[font-optical-sizing:none]`, around
+a `max-w-[1336px]` column with `gap-[25px]`; cards in a row are `gap-6`. All figures are real (`lib/dashboard.ts`). Rows: 4 stats (2 from `sm`,
+4 from `lg`), activity and research chart (`lg:grid-cols-2`), jobs chart and score chart
+(`xl:grid-cols-3`, jobs spanning 2). Components take their data as props. Each chart is an
+`AnalyticsChart`, which streams it in under its own `Suspense`.
+
+| Element | Class |
+| --- | --- |
+| Stat card (`StatsBar`) | standard card, `px-6 pt-6 pb-[22px]`; label `text-sm font-medium text-text-secondary`; value `text-[30px] leading-9 font-semibold`; note `text-xs text-text-muted` |
+| Trend badge | `rounded-sm px-2 py-0.5 text-xs font-medium`; rise `bg-success-lightest text-success-darker`, fall `bg-error-lightest text-error-medium`, no change `bg-surface-secondary text-text-secondary` |
+| Stat without a figure | value "—", note says why ("No scored jobs yet", "Could not load") |
+| Activity (`RecentActivity`) | heading row `border-b border-border px-6 py-5`; list `space-y-6`; rail `w-0.5 bg-border` (not under the last); dot `size-4` ring with `size-2` center, `success` for a search and `info` for research; card `min-w-0`; empty or failed `px-6 py-10 text-center text-sm text-text-muted`, the empty one with a `font-semibold text-accent` link; title `text-sm font-medium`, time `text-xs text-text-muted` |
+| Chart card (`ChartCard`) | standard card, `px-6 pt-6 pb-[22px]`, heading `text-base font-semibold`, plus an `sr-only` table |
+| Chart without a chart | loading, empty and failed share one centered `text-sm text-text-muted` line, as tall as the chart (`h-[305px]`, research `h-[338px]`); failed has `role="alert"` |
+| Chart axes and grid | `chart-styles.ts`: 12px `--color-chart-axis` labels, no axis lines, horizontal `3 3` grid in `--color-border` |
+| Bars and line | research `--color-info`, 40px wide; score `--color-success`, 32px wide; corners 4px. Line `--color-accent` 3px, monotone, fill fading from 20% |
+| Tooltip (`ChartTooltip`) | `rounded-md border border-border bg-surface px-3 py-2 text-xs shadow-sm` |
+
+**Pattern notes:**
+A chart is sized with `responsive` and a height class, never an inline style. Its colors are
+`var(--color-*)` strings, since `recharts` takes them as props.
 
 ### App page frame
 
@@ -222,7 +249,7 @@ Last updated: 2026-12-25
 | Spacing | `p-5 sm:p-8 gap-6` |
 | Hover state | none |
 | Shadow | `shadow-sm` |
-| Accent usage | none; missing-field tags `rounded-sm bg-error-lightest text-xs font-bold text-error-medium`, ring `stroke-error` on `stroke-error-light` |
+| Accent usage | the optional `profileHref` link (`mt-4 text-sm font-semibold text-accent`, dashboard only); missing-field tags `rounded-sm bg-error-lightest text-xs font-bold text-error-medium`, ring `stroke-error` on `stroke-error-light` |
 
 ### Search card
 
@@ -469,6 +496,8 @@ Last updated: 2026-12-25
 | Accent usage | none |
 
 **Pattern notes:**
+`variant="link"` (dashboard foot) and `variant="navbar"` (`AccountNavbar`) are the plain
+`text-text-secondary` link with a `LogOut` icon; only `navbar` hides its label on phones.
 While pending, the button is disabled and its label changes ("Signing out..."). A failure shows
 `text-sm text-error` under the button with `role="alert"`.
 

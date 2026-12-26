@@ -8,12 +8,12 @@ import { useActionState } from "react";
 import { signOut } from "@/actions/auth";
 
 type Props = {
-  /** "navbar" is the plain link with an icon that sits in AccountNavbar */
-  variant?: "button" | "navbar";
+  /** "link" is a plain link with an icon. "navbar" is the same, icon only on phones */
+  variant?: "button" | "link" | "navbar";
 };
 
 export function SignOutButton({ variant = "button" }: Props) {
-  const isNavbar = variant === "navbar";
+  const isLink = variant !== "button";
   const [error, formAction, isPending] = useActionState(
     async (): Promise<string | null> => {
       try {
@@ -39,22 +39,22 @@ export function SignOutButton({ variant = "button" }: Props) {
   return (
     <form
       action={formAction}
-      className={
-        isNavbar ? "relative flex" : "flex flex-col items-center gap-2"
-      }
+      className={isLink ? "relative flex" : "flex flex-col items-center gap-2"}
     >
       <button
         type="submit"
         disabled={isPending}
         className={`cursor-pointer text-sm font-medium disabled:cursor-default disabled:opacity-60 ${
-          isNavbar
+          isLink
             ? "flex items-center gap-1.5 whitespace-nowrap text-text-secondary hover:text-accent"
             : "rounded-md border border-border bg-surface px-4 py-2 text-text-primary hover:bg-surface-secondary"
         }`}
       >
-        {isNavbar && <LogOut aria-hidden className="size-4" />}
-        {/* Phones have room for the icon only */}
-        <span className={isNavbar ? "sr-only sm:not-sr-only" : undefined}>
+        {isLink && <LogOut aria-hidden className="size-4" />}
+        {/* In the navbar, phones have room for the icon only */}
+        <span
+          className={variant === "navbar" ? "sr-only sm:not-sr-only" : undefined}
+        >
           {isPending ? "Signing out..." : "Sign out"}
         </span>
       </button>
@@ -62,7 +62,7 @@ export function SignOutButton({ variant = "button" }: Props) {
         <p
           role="alert"
           className={`text-sm text-error ${
-            isNavbar
+            isLink
               ? "absolute top-full right-0 z-10 mt-2 w-max max-w-[220px] rounded-md border border-border bg-surface px-3 py-2 shadow-sm"
               : ""
           }`}

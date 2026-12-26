@@ -31,6 +31,8 @@ traps that would cost time to rediscover. Edit or delete entries that are no lon
   Checking only 1440px missed the navbar touching the edges at 1280px.
 - Page gutter is `px-4 md:px-8 lg:px-12` around a `max-w-[1280px]` block. The navbar and page body
   must use the same gutter so they stay aligned.
+- A card in a grid needs `min-w-0`, or one long unbroken name widens the whole page on phones.
+  `wrap-break-word` alone does not prevent it.
 - Forced line breaks that mimic the design use `min-[1376px]:block`; below that the columns are
   too narrow for them.
 
@@ -38,6 +40,8 @@ traps that would cost time to rediscover. Edit or delete entries that are no lon
   wide). Screenshot at the same width and scale, then compare edges and text boxes by pixel (Pillow is
   installed), not only by eye.
 
+- `dashboard.png` is 4x (1440×1119) and matched at that size. It settled the specs' dashboard conflict.
+- Tailwind orders `max-[359px]:` wrongly against `max-sm:`; write custom breakpoints in `rem`.
 - `job-details.png` is 2x (1418 CSS px wide) and matched at 1418 with device scale 2.
 - Inter's `opsz` axis makes 16px and larger text narrower than the app designs draw it;
   `[font-optical-sizing:none]` on the job details page fixed the title (7px short at 24px).
@@ -101,6 +105,11 @@ traps that would cost time to rediscover. Edit or delete entries that are no lon
 - To test events, add PostHog to the fake server above. The browser posts to `/e/` (gzip or base64),
   `posthog-node` to `/i/v1/analytics/events`. Headless Chrome needs a normal user agent, or
   `posthog-js` drops events as a bot.
+- 2026-12-26: the user chose PostHog over the database for the dashboard charts (feature 17).
+- The connector sees only project 838036, which holds a React Native app's events, none of JobPilot's.
+  The separate `posthog` MCP server was not signed in.
+- Test the charts by answering `/api/projects/844793/query/` from the fake server, and give
+  `next start` any `POSTHOG_PERSONAL_API_KEY`. HogQL syntax can be checked on 838036 with `execute-sql`.
 
 ## Job search (feature 10)
 
@@ -123,17 +132,10 @@ traps that would cost time to rediscover. Edit or delete entries that are no lon
 - `next dev` refuses `node --env-file`. To give a copy of the project the real keys, call
   `process.loadEnvFile(path)` in a small script and spawn `next dev` from it.
 
-## Proposed defaults for conflicts in the specs
-
-These were put to the user on 2026-12-25 and not explicitly confirmed. Confirm each one when its
-feature comes up.
-
-- Dashboard: use "Jobs This Week" and "Company Research Activity" from the overview, not the cover
-  letter and resume tailoring items in the build plan.
-
 ## Check before relying on
 
-- Feature 17 needs a PostHog personal API key, which the environment variable list lacks.
+- The dashboard charts need `POSTHOG_PERSONAL_API_KEY` in `.env.local`. Without it they say they
+  could not load. No real chart query has run yet (2026-12-26).
 - The Supabase skill (`supabase:supabase`), `/architect`, `/imprint`, `/review`, `/recover` and
   `/remember` are available. No Stagehand or Browserbase skills are.
 
@@ -151,6 +153,8 @@ feature comes up.
 - For real query behaviour, have the fake server forward `/rest/v1` to a `postgrest/postgrest:v14.0`
   container (pulled) on the `postgres:16` one, with the migration applied and HS256 `PGRST_JWT_SECRET`.
 - `next dev` allows one server per folder: copy the project (with `node_modules`) to the scratchpad.
+  Copy `node_modules` on its own: `robocopy /XD context supabase` also drops folders of those names
+  inside it.
 - Another session's headless Edge may hold port 9333. Pick a free DevTools port.
 
 ## Open items (as of 2026-12-26)
