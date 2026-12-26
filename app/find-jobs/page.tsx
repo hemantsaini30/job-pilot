@@ -114,6 +114,7 @@ async function FindJobsContent({ searchParams }: Props) {
       <JobFilters view={view} />
       <JobsTable
         jobs={jobs}
+        view={view}
         emptyMessage={
           isFiltered ? (
             <>

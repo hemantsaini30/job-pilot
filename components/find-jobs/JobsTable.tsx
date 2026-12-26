@@ -1,8 +1,11 @@
 import { Building2 } from "lucide-react";
+import Link from "next/link";
 import type { ReactNode } from "react";
 
+import { AdzunaCredit } from "@/components/find-jobs/AdzunaCredit";
 import { MatchScoreBar } from "@/components/find-jobs/MatchScoreBar";
-import type { JobListItem } from "@/types";
+import { jobDetailsUrl } from "@/lib/job-list";
+import type { JobListItem, JobListView } from "@/types";
 
 // Each header has its own left padding because the design does not line it up with its cells
 const COLUMNS = [
@@ -15,13 +18,15 @@ const COLUMNS = [
 
 type Props = {
   jobs: JobListItem[];
+  /** The filters, sort and page shown, which each job's address keeps */
+  view: JobListView;
   /** Why the list is empty, shown in place of the rows */
   emptyMessage: ReactNode;
   /** Printed under the rows, inside the same card. Left out when there are no jobs */
   children: ReactNode;
 };
 
-export function JobsTable({ jobs, emptyMessage, children }: Props) {
+export function JobsTable({ jobs, view, emptyMessage, children }: Props) {
   return (
     <section
       aria-label="Jobs"
@@ -48,42 +53,65 @@ export function JobsTable({ jobs, emptyMessage, children }: Props) {
             </tr>
           </thead>
           <tbody>
-            {jobs.map((job) => (
-              <tr
-                key={job.id}
-                className="border-b border-border hover:bg-surface-secondary"
-              >
-                <td className="h-[64.75px] pr-4 pl-11">
-                  <div className="flex items-center gap-3">
-                    <span className="flex size-8 shrink-0 items-center justify-center rounded-md border border-border-light bg-surface-neutral">
-                      <Building2
-                        aria-hidden
-                        className="size-4 text-text-secondary"
-                      />
-                    </span>
-                    <span className="min-w-0 font-semibold wrap-break-word text-text-primary">
-                      {job.company}
-                    </span>
-                  </div>
-                </td>
-                <td className="pr-4 pl-6 font-medium text-text-dark">
-                  {job.title}
-                </td>
-                <td className="pr-4 pl-6">
-                  {job.matchScore === null ? (
-                    <span className="text-text-muted">Not scored</span>
-                  ) : (
-                    <MatchScoreBar score={job.matchScore} />
-                  )}
-                </td>
-                <td className="pr-4 pl-6 text-text-label">
-                  {job.salary ?? (
-                    <span className="text-text-muted">Not listed</span>
-                  )}
-                </td>
-                <td className="pr-4 pl-6 text-text-secondary">{job.foundAt}</td>
-              </tr>
-            ))}
+            {jobs.map((job) => {
+              const href = jobDetailsUrl(job.id, view);
+              // Every cell opens the job. A row cannot be a link, and Safari cannot stretch one
+              // across it, so the other cells are covered one by one
+              const cover = (
+                <Link
+                  href={href}
+                  tabIndex={-1}
+                  aria-hidden
+                  className="absolute inset-0"
+                />
+              );
+
+              return (
+                <tr
+                  key={job.id}
+                  className="border-b border-border hover:bg-surface-secondary"
+                >
+                  <td className="relative h-[64.75px] pr-4 pl-11">
+                    {cover}
+                    <div className="flex items-center gap-3">
+                      <span className="flex size-8 shrink-0 items-center justify-center rounded-md border border-border-light bg-surface-neutral">
+                        <Building2
+                          aria-hidden
+                          className="size-4 text-text-secondary"
+                        />
+                      </span>
+                      <span className="min-w-0 font-semibold wrap-break-word text-text-primary">
+                        {job.company}
+                      </span>
+                    </div>
+                  </td>
+                  <td className="relative pr-4 pl-6 font-medium text-text-dark">
+                    {/* The one link keyboards and screen readers get */}
+                    <Link href={href} className="after:absolute after:inset-0">
+                      {job.title}
+                    </Link>
+                  </td>
+                  <td className="relative pr-4 pl-6">
+                    {cover}
+                    {job.matchScore === null ? (
+                      <span className="text-text-muted">Not scored</span>
+                    ) : (
+                      <MatchScoreBar score={job.matchScore} />
+                    )}
+                  </td>
+                  <td className="relative pr-4 pl-6 text-text-label">
+                    {cover}
+                    {job.salary ?? (
+                      <span className="text-text-muted">Not listed</span>
+                    )}
+                  </td>
+                  <td className="relative pr-4 pl-6 text-text-secondary">
+                    {cover}
+                    {job.foundAt}
+                  </td>
+                </tr>
+              );
+            })}
           </tbody>
         </table>
       </div>
@@ -94,16 +122,8 @@ export function JobsTable({ jobs, emptyMessage, children }: Props) {
       ) : (
         <>
           {children}
-          {/* Adzuna's terms require this credit, at least 116 by 23 pixels */}
           <p className="flex justify-end border-t border-border px-4 py-2 sm:px-6">
-            <a
-              href="https://www.adzuna.com"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="flex h-[23px] min-w-[116px] items-center justify-end text-xs font-medium text-text-secondary hover:text-accent"
-            >
-              Jobs by Adzuna
-            </a>
+            <AdzunaCredit />
           </p>
         </>
       )}

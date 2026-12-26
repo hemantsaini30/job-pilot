@@ -39,6 +39,12 @@ export function jobListUrl({ query, match, sort, page }: JobListView): string {
   return text ? `/find-jobs?${text}` : "/find-jobs";
 }
 
+/** A job's page, carrying the view so that Back to Jobs can return to it */
+export function jobDetailsUrl(id: string, view: JobListView): string {
+  const list = jobListUrl(view);
+  return `/find-jobs/${id}${list.slice("/find-jobs".length)}`;
+}
+
 /** A PostgREST `or` filter: company or title contains the text, in any case */
 export function companyOrTitleContains(text: string): string {
   // A regex match, not ilike: PostgREST reads every * in an ilike value as a wildcard

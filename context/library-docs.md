@@ -408,6 +408,9 @@ type AdzunaJob = {
 - Save with `onConflict: "user_id,external_id"` and `ignoreDuplicates: true`; do not score a job the
   user already has
 - The description is a snippet, so missing requirements must not lower a score
+- Every description is cut at 500 characters, and the API has no full version. Listing pages refuse
+  automated requests, and the terms tie full descriptions to a commercial licence, so never scrape
+  them. The job page links to the advert instead
 - The request URL holds the keys: never log it
 - Terms: personal job search is allowed. Listings behind a login need a commercial licence. Listings
   are credited with a "Jobs by Adzuna" link at least 116×23px

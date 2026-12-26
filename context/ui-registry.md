@@ -25,7 +25,7 @@ After building any component — update this file with the component name, file 
 | Navbar (homepage only) | `components/layout/Navbar.tsx` | `border-b border-border-light bg-surface`; `px-4 md:px-8 lg:px-12`; inner `h-[81px] max-w-[1280px]`; links `text-base text-text-darker hover:text-accent`; button `rounded-md bg-text-slate px-5 py-[11px] text-sm font-medium text-accent-foreground` |
 | AppNavbar + AppNavLinks (app pages) | `components/layout/AppNavbar.tsx` | `h-16 border-b border-border bg-surface px-4 md:px-6`, full width; link `border-b-2 px-4 gap-2 text-sm font-medium`, icon `size-4`; active `border-accent text-accent`; inactive `text-text-label hover:text-accent`, icon `text-text-muted`; labels hidden below `sm` |
 | Footer | `components/layout/Footer.tsx` | `min-h-[136px] bg-surface md:pr-14 md:pl-9`; links `text-base text-text-darker` |
-| Logo | `components/layout/Logo.tsx` | `public/logo.png` at 124×42, or 148×50 with `size="large"` (login), links to `/` |
+| Logo | `components/layout/Logo.tsx` | `public/logo.png` at 124×42, 148×50 with `size="large"` (login) or 83×28 with `size="small"` (`AccountNavbar`), links to `/` |
 
 ### Homepage
 
@@ -288,12 +288,15 @@ Last updated: 2026-12-26
 
 **Pattern notes:**
 The company tile is `border-border-light bg-surface-neutral` with a `size-4` `Building2` icon. Below
-880px of width the table scrolls sideways inside its card. Rows do not link anywhere until feature 12.
+880px of width the table scrolls sideways inside its card. The whole row opens the job: the role is
+the one focusable link, and every other cell (`relative`) has a hidden `absolute inset-0` copy,
+because Safari cannot stretch one link across a row.
 A missing salary ("Not listed") or score ("Not scored") is `text-text-muted`. With no jobs, the header
 stays above `px-6 py-10 text-center text-sm text-text-muted`. When filters hide everything, that
-line ends with a "Clear filters" link, `font-semibold text-accent hover:opacity-80`. Under the pagination, a right-aligned
-"Jobs by Adzuna" link: `border-t border-border px-4 py-2 sm:px-6`, link `h-[23px] min-w-[116px]
-text-xs font-medium text-text-secondary hover:text-accent`.
+line ends with a "Clear filters" link, `font-semibold text-accent hover:opacity-80`. Under the pagination, right-aligned in
+`border-t border-border px-4 py-2 sm:px-6`, is `AdzunaCredit.tsx`: a "Jobs by Adzuna" link,
+`h-[23px] min-w-[116px] text-xs font-medium text-text-secondary hover:text-accent`. The job page
+puts the same credit under Apply Now (`gap-2`, right-aligned).
 
 ### Match score bar
 
@@ -304,6 +307,43 @@ Track `h-1.5 w-[93px] rounded-full bg-border-light` with `text-sm font-semibold 
 beside it, `gap-2`. Fill from 90 `fill-success-alt`, from 80 `fill-info-medium`, below that
 `fill-warning`. The fill is an SVG `rect`, so a score needs no inline style. Use this component on
 the job details page too.
+
+### Job details page
+
+Files: `app/find-jobs/[id]/page.tsx`, `components/job-details/`
+Last updated: 2026-12-26
+
+`main` is `px-4 md:px-8 lg:px-12 pt-8 pb-12` around a `max-w-[796px]` column: the back link, then
+cards `mt-7` below it with `gap-6` (`gap-4` between reasoning and skills). `main` has
+`[font-optical-sizing:none]`, so headings are as wide as the design's.
+
+| Element | Class |
+| --- | --- |
+| Card | `rounded-2xl border border-border bg-surface p-6 shadow-sm` |
+| Info tile | `rounded-2xl border border-border bg-surface p-4 gap-3`, no shadow; icon box `size-10 rounded-lg`, icon `size-5`; value `text-sm font-semibold`, label `text-xs font-medium tracking-wide uppercase text-text-muted`. 2 columns, 4 from `lg` |
+| Title | `text-2xl font-bold`; company `text-sm font-medium text-text-secondary`; logo box `size-14 rounded-xl border bg-surface-secondary` |
+| Score badge | `rounded-full px-2.5 py-0.5 text-xs font-medium`; 70+ `bg-success-lightest text-success-foreground`, 50-69 `text-warning`, else `text-text-secondary`, both on `bg-surface-secondary` |
+| Section icon | `size-7 rounded-lg`, icon `size-3.5`; `success-lightest`, `surface-secondary` or `accent-muted` |
+| Heading | small: `text-xs font-semibold tracking-wide uppercase text-text-secondary`; large: `text-base font-semibold` |
+| Body text | `text-sm leading-relaxed font-medium text-text-primary` |
+| Excerpt note | under a cut-off description: `mt-4 border-t border-border pt-4`, `text-sm text-text-secondary`, then the Text link with `ExternalLink` |
+| Skill tags | `rounded-full px-[11.5px] py-1 text-xs font-medium gap-1`, icon `size-3`; matched `bg-success-lightest text-success-foreground` (`Check`), gap `bg-accent-muted text-accent` (`X`) |
+| Outline button | `h-[38px] rounded-lg border border-border px-[15px] text-sm font-medium`, `ExternalLink` `size-3.5` |
+| Research button | `h-9 rounded-lg bg-accent px-[15px] text-sm font-medium` |
+| Apply button | full width `min-h-11 rounded-lg bg-accent text-sm font-medium` |
+| Empty state | `py-12` centered; icon box `size-12 rounded-lg bg-surface-secondary`; title `mt-3 text-sm font-medium`; text `mt-1 max-w-[312px] text-sm text-text-muted` |
+| Back link | `text-sm font-medium text-text-secondary hover:text-accent gap-[5px]`, `ChevronLeft` `size-4` |
+
+### Account navbar
+
+File: `components/layout/AccountNavbar.tsx` (job details only, as its design shows)
+Last updated: 2026-12-26
+
+`h-16 border-b border-border bg-surface px-4 md:px-8`; `Logo size="small"` (83×28); links
+`text-sm font-medium text-text-dark`, active `text-accent`, `gap-6` (`gap-3` below `sm`);
+`CircleUser` `size-[22px] text-text-muted`; then `SignOutButton variant="navbar"`, a plain
+`text-text-secondary` link with a `LogOut` icon. Below `sm` the account icon is hidden and Sign out is
+the icon only. Below 360px the links are `text-xs`.
 
 ### Pagination
 

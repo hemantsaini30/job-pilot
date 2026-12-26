@@ -38,6 +38,12 @@ traps that would cost time to rediscover. Edit or delete entries that are no lon
   wide). Screenshot at the same width and scale, then compare edges and text boxes by pixel (Pillow is
   installed), not only by eye.
 
+- `job-details.png` is 2x (1418 CSS px wide) and matched at 1418 with device scale 2.
+- Inter's `opsz` axis makes 16px and larger text narrower than the app designs draw it;
+  `[font-optical-sizing:none]` on the job details page fixed the title (7px short at 24px).
+- Git Bash rewrites a `/path` argument into a Windows path: set `MSYS_NO_PATHCONV=1` when passing URL
+  paths to a test script.
+
 ## Technical notes
 
 - Checks: `npx tsc --noEmit`, `npx eslint app components lib actions agent proxy.ts`, `npm run build`.
