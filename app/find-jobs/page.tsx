@@ -8,63 +8,22 @@ import { JobsTable } from "@/components/find-jobs/JobsTable";
 import { SearchControls } from "@/components/find-jobs/SearchControls";
 import { AppNavbar } from "@/components/layout/AppNavbar";
 import { createSupabaseServer } from "@/lib/supabase-server";
+import { formatTimeAgo } from "@/lib/utils";
 import type { JobListItem } from "@/types";
 
 export const metadata: Metadata = {
   title: "Find Jobs | JobPilot",
 };
 
-// Mock data from the design, until search (feature 10) and the list controls (11) are built
-const MOCK_JOBS: JobListItem[] = [
-  {
-    id: "vercel",
-    company: "Vercel",
-    title: "Senior Frontend Engineer",
-    matchScore: 94,
-    salary: "$160k - $200k",
-    foundAt: "2 hours ago",
-  },
-  {
-    id: "stripe",
-    company: "Stripe",
-    title: "Staff UI Engineer",
-    matchScore: 88,
-    salary: "$180k - $240k",
-    foundAt: "Yesterday",
-  },
-  {
-    id: "linear",
-    company: "Linear",
-    title: "Product Engineer",
-    matchScore: 96,
-    salary: "$150k - $190k",
-    foundAt: "Yesterday",
-  },
-  {
-    id: "notion",
-    company: "Notion",
-    title: "Frontend Developer",
-    matchScore: 72,
-    salary: "$130k - $170k",
-    foundAt: "2 days ago",
-  },
-  {
-    id: "openai",
-    company: "OpenAI",
-    title: "Design Engineer",
-    matchScore: 91,
-    salary: "$200k - $280k",
-    foundAt: "3 days ago",
-  },
-  {
-    id: "figma",
-    company: "Figma",
-    title: "Software Engineer, Editor",
-    matchScore: 85,
-    salary: "$170k - $220k",
-    foundAt: "4 days ago",
-  },
-];
+const PAGE_SIZE = 20;
+
+/** The page numbers to offer, with null standing for the ones skipped */
+function pageNumbers(lastPage: number): (number | null)[] {
+  if (lastPage <= 5) {
+    return Array.from({ length: lastPage }, (_, index) => index + 1);
+  }
+  return [1, 2, 3, null, lastPage];
+}
 
 async function FindJobsContent() {
   const supabase = await createSupabaseServer();
@@ -72,18 +31,65 @@ async function FindJobsContent() {
 
   if (!data?.claims) redirect("/login");
 
+  // Every job from one search has the same found_at, so this lists the latest search best first
+  const {
+    data: rows,
+    count,
+    error,
+  } = await supabase
+    .from("jobs")
+    .select("id, company, title, match_score, salary, found_at", {
+      count: "exact",
+    })
+    .eq("user_id", data.claims.sub)
+    .order("found_at", { ascending: false })
+    .order("match_score", { ascending: false, nullsFirst: false })
+    .order("id")
+    .limit(PAGE_SIZE);
+
+  if (error) {
+    console.error("[app/find-jobs]", error);
+    return (
+      <>
+        <SearchControls />
+        <section
+          role="alert"
+          className="rounded-2xl border border-border bg-surface p-6 shadow-sm"
+        >
+          <h2 className="text-base font-semibold text-text-primary">
+            Could not load your jobs
+          </h2>
+          <p className="mt-1 text-sm text-text-secondary">
+            Please refresh the page to try again.
+          </p>
+        </section>
+      </>
+    );
+  }
+
+  const jobs: JobListItem[] = rows.map((row) => ({
+    id: row.id,
+    company: row.company,
+    title: row.title,
+    matchScore: row.match_score,
+    salary: row.salary,
+    foundAt: formatTimeAgo(row.found_at),
+  }));
+  const total = count ?? jobs.length;
+  const lastPage = Math.ceil(total / PAGE_SIZE);
+
   return (
     <>
-      <SearchControls resultMessage="Found 8 jobs and saved 4 strong matches." />
+      <SearchControls />
       <JobFilters />
-      <JobsTable jobs={MOCK_JOBS}>
+      <JobsTable jobs={jobs}>
         <JobsPagination
           from={1}
-          to={6}
-          total={24}
+          to={jobs.length}
+          total={total}
           currentPage={1}
-          lastPage={8}
-          pages={[1, 2, 3, null, 8]}
+          lastPage={lastPage}
+          pages={pageNumbers(lastPage)}
         />
       </JobsTable>
     </>

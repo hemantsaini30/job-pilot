@@ -12,6 +12,7 @@ export async function logFailure(
   { source, summary }: Failure,
   userId: string,
   error: unknown,
+  runId?: string,
 ): Promise<void> {
   console.error(`[${source}]`, error);
   try {
@@ -19,6 +20,7 @@ export async function logFailure(
     const reason = error instanceof Error ? error.message : "Unknown error";
     const { error: logError } = await supabase.from("agent_logs").insert({
       user_id: userId,
+      run_id: runId,
       level: "error",
       message: `${summary}: ${reason.slice(0, 300)}`,
     });

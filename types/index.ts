@@ -48,9 +48,20 @@ export type JobListItem = {
   id: string;
   company: string;
   title: string;
-  matchScore: number;
-  salary: string;
+  matchScore: number | null;
+  salary: string | null;
   foundAt: string;
+};
+
+/** What one search did, for the message under the search fields */
+export type JobSearchSummary = {
+  found: number;
+  /** New to the user's list */
+  saved: number;
+  /** Saved ones that scored MATCH_THRESHOLD or more */
+  strong: number;
+  /** The country searched, as it reads in a sentence */
+  country: string;
 };
 
 /** What a resume said, in the form's own shape. An empty value means it said nothing */

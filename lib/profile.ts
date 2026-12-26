@@ -172,6 +172,18 @@ export function getResumeGap(profile: ProfileFormValues): string | null {
     : `Add ${missing.join(" and ")}, click Save Profile, then generate again.`;
 }
 
+/** What a saved profile still needs before jobs can be scored against it, or null */
+export function getMatchGap(profile: ProfileFormValues): string | null {
+  const canScore =
+    profile.skills.length > 0 ||
+    Boolean(profile.currentTitle.trim()) ||
+    profile.workExperience.some((role) => role.jobTitle || role.companyName);
+
+  return canScore
+    ? null
+    : "Add your skills, current title or a work role on your Profile page, click Save Profile, then search again.";
+}
+
 const choice = <T extends readonly [string, ...string[]]>(
   values: T,
   label: string,

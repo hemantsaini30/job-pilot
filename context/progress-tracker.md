@@ -7,8 +7,8 @@ Update this file after every completed feature. Any AI agent reading this should
 ## Current Status
 
 **Phase:** 3 — Find Jobs Page
-**Last completed:** 09 Find Jobs Page — Full UI
-**Next:** 10 Adzuna Job Discovery
+**Last completed:** 10 Adzuna Job Discovery
+**Next:** 11 Filter + Sort + Pagination
 
 ---
 
@@ -31,7 +31,7 @@ Update this file after every completed feature. Any AI agent reading this should
 ### Phase 3 — Find Jobs Page
 
 - [x] 09 Find Jobs Page — Full UI
-- [ ] 10 Adzuna Job Discovery
+- [x] 10 Adzuna Job Discovery
 - [ ] 11 Filter + Sort + Pagination
 
 ### Phase 4 — Job Details Page
@@ -93,15 +93,23 @@ Update this file after every completed feature. Any AI agent reading this should
 - Feature 08 passed on 2026-12-26 with real Gemini calls and made-up profiles, against a local stand-in for Supabase. A run on the hosted project is still untried.
 - `/find-jobs` follows `context/designs/find-jobs.png` with mock data (feature 09). Nothing on it works yet: search is feature 10, filter, sort and pagination are 11, and rows open nothing until 12.
 - The design wins over the specs: no Source column, no "Jobs by Adzuna" credit, and score bars are green from 90, blue from 80 and orange below. `MATCH_THRESHOLD` (70) is still for the High and Low Match filter.
+- Search covers the US, UK, Canada, Australia and India, read from the location text, defaulting to the US. "Remote" is searched as a keyword. Salaries print in the country's currency.
+- Every new listing is saved, whatever its score. One the user already has is not saved or scored again. A "strong match" is `MATCH_THRESHOLD` or more.
+- One Gemini call scores all the new listings of a search. If it fails, nothing is saved.
+- Adzuna sends only the start of each advert, so a matching title and level scores in the 70s even when no skills are named. Responsibilities, requirements and benefits are left empty; the job page shows the snippet.
+- The list shows the newest search first, best score first, 20 rows. Filter, sort and page buttons still do nothing (feature 11).
+- A search needs a job title, plus a profile with a skill, current title or work role.
+- Added to the design: the "Jobs by Adzuna" link under the list.
+- Feature 10 passed on 2026-12-26 with real Adzuna and Gemini calls against a stand-in for Supabase, and its rows were replayed into Postgres with the real migration. A search on the hosted project is still untried.
 
 ---
 
 ## Before Launch
 
 - Add a tracking consent notice and build `/privacy` and `/terms`.
-- Add the "Jobs by Adzuna" credit once the job list shows real Adzuna listings (feature 10).
+- Get a commercial licence from Adzuna: its terms require one to show listings behind a login. Also check whether the "Jobs by Adzuna" credit must sit on each listing instead of once per list.
 - Put the Gemini key on a billed project before real users: the free tier lets Google use and review resumes.
-- Limit how often one user can call the AI routes. `/api/resume/extract` and `/api/resume/generate` have no limit.
+- Limit how often one user can call the AI routes. `/api/resume/extract`, `/api/resume/generate` and `/api/agent/find` have no limit.
 - Give the resume template a font that covers more scripts if users need names outside Windows-1252.
 - Upload source maps to PostHog, or error stack traces stay minified.
 - Review homepage copy, images and the placeholder testimonial (see Notes).

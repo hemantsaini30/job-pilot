@@ -96,6 +96,16 @@ traps that would cost time to rediscover. Edit or delete entries that are no lon
   `posthog-node` to `/i/v1/analytics/events`. Headless Chrome needs a normal user agent, or
   `posthog-js` drops events as a bot.
 
+## Job search (feature 10)
+
+- Adzuna's descriptions mostly end before the requirements. The first scoring instruction treated that
+  as a mismatch and scored plain title matches 40-45%. Check real scores after changing it.
+- Adzuna reposts one advert per city, so one company can fill a whole page of results.
+- To test failures, override a key at runtime: `GEMINI_API_KEY=x npx next start -p 3100`, or
+  `ADZUNA_APP_KEY=x`. A process variable wins over `.env.local`.
+- To check writes against the real schema, replay what the fake server received into the
+  `postgres:16` container with the migrations applied.
+
 ## Proposed defaults for conflicts in the specs
 
 These were put to the user on 2026-12-25 and not explicitly confirmed. Confirm each one when its
@@ -125,6 +135,7 @@ feature comes up.
 
 ## Open items (as of 2026-12-26)
 
+- Feature 10 has not run on the hosted project yet.
 - The user reported feature 08 working (2026-12-26). A full resume extraction (07) on the hosted project
   is unconfirmed. Whether the Gemini key is on the free tier is unknown.
 - 2026-12-25: feature 06 confirmed on the hosted project (a real save and first upload). Replacing
