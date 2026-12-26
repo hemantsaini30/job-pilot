@@ -354,45 +354,22 @@ const url = data?.signedUrl;
 
 **Check first:** Check AGENTS.md for an installed Adzuna skill. If none exists — use this file and the official Adzuna API docs.
 
+`lib/adzuna.ts` owns the request, the response validation and the mapping to our fields.
+`agent/adzuna.ts` runs a search: new listings are scored together by `agent/matcher.ts`, then saved.
+
 ### Job Search
 
+```
+GET https://api.adzuna.com/v1/api/jobs/{country}/search/1
+    ?app_id&app_key&what&where&category=it-jobs&results_per_page=10&content-type=application/json
+```
+
 ```typescript
-// lib/adzuna.ts
-export async function searchJobs(
-  jobTitle: string,
-  location: string,
-  country: string = "us",
-): Promise<AdzunaJob[]> {
-  const params = new URLSearchParams({
-    app_id: process.env.ADZUNA_APP_ID!,
-    app_key: process.env.ADZUNA_APP_KEY!,
-    what: jobTitle,
-    category: "it-jobs", // always filter to IT jobs
-    results_per_page: "10",
-    "content-type": "application/json",
-  });
-
-  // Only add where if location is provided
-  if (location) {
-    params.set("where", location);
-  }
-
-  const response = await fetch(
-    `https://api.adzuna.com/v1/api/jobs/${country}/search/1?${params}`,
-  );
-
-  if (!response.ok) {
-    throw new Error(`Adzuna API error: ${response.status}`);
-  }
-
-  const data = await response.json();
-  return data.results || [];
-}
+const { country, where, isRemote } = readLocation(location); // "London (Remote)" → gb, "London", true
+const listings = await searchJobs(isRemote ? `${jobTitle} remote` : jobTitle, where, country);
 ```
 
 ### Response Shape
-
-Each Adzuna job result contains:
 
 ```typescript
 type AdzunaJob = {
@@ -400,51 +377,15 @@ type AdzunaJob = {
   title: string;
   company: { display_name: string };
   location: { display_name: string };
-  description: string; // snippet only — not full description
+  description: string; // the first few hundred characters only, often before any requirements
   redirect_url: string; // Adzuna tracking URL → redirects to actual job
   salary_min?: number;
   salary_max?: number;
   salary_is_predicted: "0" | "1"; // "1" means salary is estimated
-  contract_type?: string;
-  contract_time?: string;
-  created: string; // ISO date string
+  contract_type?: string; // "permanent" / "contract"
+  contract_time?: string; // "full_time" / "part_time"
+  created: string;
   category: { tag: string; label: string };
-};
-```
-
-### Saving Jobs to DB
-
-```typescript
-// The column accepts only these values or null. Adzuna sends "permanent" / "contract" in
-// contract_type and "full_time" / "part_time" in contract_time
-function toJobType(job: AdzunaJob): "fulltime" | "parttime" | "contract" | null {
-  if (job.contract_type === "contract") return "contract";
-  if (job.contract_time === "part_time") return "parttime";
-  if (job.contract_time === "full_time") return "fulltime";
-  return null;
-}
-
-// Map Adzuna result to jobs table
-const jobRecord = {
-  user_id: userId,
-  run_id: runId,
-  source: "search", // always 'search' for Adzuna jobs
-  external_id: job.id,
-  source_url: job.redirect_url,
-  external_apply_url: job.redirect_url,
-  title: job.title,
-  company: job.company.display_name,
-  location: job.location.display_name,
-  salary: job.salary_min
-    ? `$${Math.round(job.salary_min / 1000)}k - $${Math.round(job.salary_max! / 1000)}k`
-    : null,
-  job_type: toJobType(job),
-  about_role: job.description, // Adzuna returns snippet — used as description
-  match_score: scoredJob.matchScore,
-  match_reason: scoredJob.matchReason,
-  matched_skills: scoredJob.matchedSkills,
-  missing_skills: scoredJob.missingSkills,
-  found_at: new Date().toISOString(),
 };
 ```
 
@@ -452,10 +393,16 @@ const jobRecord = {
 
 - Always include `category=it-jobs` — never search Adzuna without this filter
 - Never pass `where` if location is empty — omit the parameter entirely
+- `where` is a place name. "Remote" goes into `what`, never into `where`
+- Countries: `us` (default), `gb`, `ca`, `au`, `in`, chosen from the location text
+- Salaries are in the country's currency and are stored as ready-to-print text
 - `source` is always `'search'` for Adzuna jobs — never any other value
-- `salary_is_predicted: "1"` means Adzuna estimated the salary — this is normal
-- Adzuna description is a snippet — GPT-4o scores from it, not a full description
-- Default country to `'us'` — support `gb`, `au`, `ca` as alternatives
+- Save with `onConflict: "user_id,external_id"` and `ignoreDuplicates: true`; do not score a job the
+  user already has
+- The description is a snippet, so missing requirements must not lower a score
+- The request URL holds the keys: never log it
+- Terms: personal job search is allowed. Listings behind a login need a commercial licence. Listings
+  are credited with a "Jobs by Adzuna" link at least 116×23px
 
 ---
 
@@ -558,7 +505,7 @@ Replace the existing Stagehand "Company Research Pattern" section in library-doc
 
 ### Company Research Pattern
 
-Three-step process: homepage extraction → sub-page extraction → GPT-4o synthesis.
+Three-step process: homepage extraction → sub-page extraction → Gemini synthesis.
 Job description and user profile come from DB — never re-fetch what you already have.
 Browser's only job is the company website.
 
@@ -619,7 +566,7 @@ const subPageData = await stagehand.extract({
   }),
 });
 
-// Step 3 — GPT-4o synthesis (after browser closes)
+// Step 3 — Gemini synthesis (after browser closes)
 // Feed three data sources: company research + job from DB + profile from DB
 const systemPrompt = `You are a sharp career strategist preparing a candidate to apply for a specific role. You are given (a) research collected from the company's own website, (b) the job posting, and (c) the candidate's profile. Produce a concise, concrete briefing that gives this specific candidate an edge for this specific role.
 

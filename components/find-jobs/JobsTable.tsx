@@ -15,7 +15,7 @@ const COLUMNS = [
 
 type Props = {
   jobs: JobListItem[];
-  /** Printed under the rows, inside the same card */
+  /** Printed under the rows, inside the same card. Left out when there are no jobs */
   children: ReactNode;
 };
 
@@ -68,16 +68,43 @@ export function JobsTable({ jobs, children }: Props) {
                   {job.title}
                 </td>
                 <td className="pr-4 pl-6">
-                  <MatchScoreBar score={job.matchScore} />
+                  {job.matchScore === null ? (
+                    <span className="text-text-muted">Not scored</span>
+                  ) : (
+                    <MatchScoreBar score={job.matchScore} />
+                  )}
                 </td>
-                <td className="pr-4 pl-6 text-text-label">{job.salary}</td>
+                <td className="pr-4 pl-6 text-text-label">
+                  {job.salary ?? (
+                    <span className="text-text-muted">Not listed</span>
+                  )}
+                </td>
                 <td className="pr-4 pl-6 text-text-secondary">{job.foundAt}</td>
               </tr>
             ))}
           </tbody>
         </table>
       </div>
-      {children}
+      {jobs.length === 0 ? (
+        <p className="px-6 py-10 text-center text-sm text-text-muted">
+          No jobs yet. Search above to find some.
+        </p>
+      ) : (
+        <>
+          {children}
+          {/* Adzuna's terms require this credit, at least 116 by 23 pixels */}
+          <p className="flex justify-end border-t border-border px-4 py-2 sm:px-6">
+            <a
+              href="https://www.adzuna.com"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex h-[23px] min-w-[116px] items-center justify-end text-xs font-medium text-text-secondary hover:text-accent"
+            >
+              Jobs by Adzuna
+            </a>
+          </p>
+        </>
+      )}
     </section>
   );
 }

@@ -242,8 +242,10 @@ Last updated: 2026-12-26
 | Accent usage | button `bg-accent`, input focus ring |
 
 **Pattern notes:**
-The result banner is `border-success-light bg-success-lightest text-sm font-medium
-text-success-foreground` with a `Sparkles` icon in `text-success-alt`. Input icons are `size-4
+The result banner shows only after a search: `border-success-light bg-success-lightest text-sm
+font-medium text-success-foreground` with a `Sparkles` icon in `text-success-alt`. A failed search
+shows `text-sm text-error` with `role="alert"` in its place. While searching, the button is disabled
+(`disabled:opacity-60`) and reads "Searching...". Input icons are `size-4
 text-text-muted`. Inputs here are rounder (`rounded-lg`) than the profile form's, as each design shows.
 
 ### Filter bar
@@ -286,6 +288,10 @@ Last updated: 2026-12-26
 **Pattern notes:**
 The company tile is `border-border-light bg-surface-neutral` with a `size-4` `Building2` icon. Below
 880px of width the table scrolls sideways inside its card. Rows do not link anywhere until feature 12.
+A missing salary ("Not listed") or score ("Not scored") is `text-text-muted`. With no jobs, the header
+stays above `px-6 py-10 text-center text-sm text-text-muted`. Under the pagination, a right-aligned
+"Jobs by Adzuna" link: `border-t border-border px-4 py-2 sm:px-6`, link `h-[23px] min-w-[116px]
+text-xs font-medium text-text-secondary hover:text-accent`.
 
 ### Match score bar
 
