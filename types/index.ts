@@ -53,6 +53,24 @@ export type JobListItem = {
   foundAt: string;
 };
 
+/** One job as its own page prints it. null means the listing or the scoring did not say */
+export type JobDetails = {
+  title: string;
+  company: string;
+  location: string | null;
+  salary: string | null;
+  jobType: "fulltime" | "parttime" | "contract" | null;
+  foundAt: string;
+  matchScore: number | null;
+  matchReason: string | null;
+  matchedSkills: string[];
+  missingSkills: string[];
+  description: string | null;
+  /** The listing that was found, and where to apply for it */
+  postUrl: string | null;
+  applyUrl: string | null;
+};
+
 /** How the Find Jobs list is filtered, ordered and paged. It lives in the page's address */
 export type JobListView = {
   /** Matched against company and title. "" means no text filter */

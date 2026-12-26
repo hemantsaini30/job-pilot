@@ -7,8 +7,8 @@ Update this file after every completed feature. Any AI agent reading this should
 ## Current Status
 
 **Phase:** 4 — Job Details Page
-**Last completed:** 11 Filter + Sort + Pagination
-**Next:** 12 Job Details Page — Full UI
+**Last completed:** 12 Job Details Page — Full UI
+**Next:** 13 Company Research Agent
 
 ---
 
@@ -36,7 +36,7 @@ Update this file after every completed feature. Any AI agent reading this should
 
 ### Phase 4 — Job Details Page
 
-- [ ] 12 Job Details Page — Full UI
+- [x] 12 Job Details Page — Full UI
 - [ ] 13 Company Research Agent
 
 ### Phase 5 — Dashboard
@@ -106,13 +106,21 @@ Update this file after every completed feature. Any AI agent reading this should
 - Added to the design: "No jobs match these filters" with a Clear filters link, a spinner in the filter box while loading, and arrows instead of "Previous" and "Next" on phones.
 - A page number past the end goes to page 1.
 - Feature 11 passed on 2026-12-26 against Postgres and PostgREST 14 with the real migration, with real searches. Not yet tried on the hosted project.
+- `/find-jobs/[id]` follows `context/designs/job-details.png` with the user's saved job (feature 12). Rows in the list open it. Another user's job, or an unknown one, shows "Job not found".
+- The job details design has its own header (small logo, no icons, account icon, Sign out), so it uses `AccountNavbar`. Profile and Find Jobs keep `AppNavbar`, as their designs show. The account icon is decoration only.
+- Added to the design (2026-12-26, the user reported cut-off text): under a description that ends in an ellipsis, a note that it is only the start and a "Read the full description" link to the advert.
+- Research Company is visual only until feature 13, which must also render the dossier.
+- The design has no responsibilities, requirements or benefits sections, so none were added.
+- Added to the design (2026-12-26, the user's choice): a "Jobs by Adzuna" credit under Apply Now, linking to the advert's country site.
+- A job's address carries the list's filters, sort and page, so Back to Jobs returns to the same view.
+- Feature 12 matched the design to within 2px at 1418px wide, against Postgres and PostgREST 14 with the real migration. Not yet tried on the hosted project.
 
 ---
 
 ## Before Launch
 
 - Add a tracking consent notice and build `/privacy` and `/terms`.
-- Get a commercial licence from Adzuna: its terms require one to show listings behind a login. Also check whether the "Jobs by Adzuna" credit must sit on each listing instead of once per list.
+- Get a commercial licence from Adzuna: its terms require one to show listings behind a login. Full descriptions need that licence too. The terms (read 2026-12-26) ask for the "Adzuna" credit on each advert: the job page has one, the list has one under all its rows. They also require live listings to be refreshed and closed jobs removed, which the app does not do.
 - Put the Gemini key on a billed project before real users: the free tier lets Google use and review resumes.
 - Limit how often one user can call the AI routes. `/api/resume/extract`, `/api/resume/generate` and `/api/agent/find` have no limit.
 - Give the resume template a font that covers more scripts if users need names outside Windows-1252.
@@ -127,6 +135,6 @@ Update this file after every completed feature. Any AI agent reading this should
 - Homepage follows `context/designs/landing-page.png`. Added homepage color tokens plus the `bg-glow` and `bg-hatch` utilities in `app/globals.css`.
 - Inter is loaded with the `opsz` axis so large headings match the design.
 - `next.config.ts` allows image quality 90 for the product screenshots.
-- `/dashboard` is a placeholder (email and Sign out) until feature 14. It holds the only Sign out button, so give Sign out a new home before replacing it.
+- `/dashboard` is a placeholder (email and Sign out) until feature 14. The job details header also has Sign out. Profile and Find Jobs have none, so decide where it goes there before replacing the placeholder.
 - `/privacy` and `/terms` are linked but not built yet.
 - The design's copy and images mention pasting a job link, resume tailoring, cover letters and LinkedIn sources, which are out of scope. The testimonial is placeholder content. Review before launch.

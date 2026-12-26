@@ -51,7 +51,8 @@
 │   ├── find-jobs/
 │   │   ├── page.tsx                       → Find Jobs page — search controls + jobs list
 │   │   └── [id]/
-│   │       └── page.tsx                   → Individual job details page
+│   │       ├── page.tsx                   → Individual job details page
+│   │       └── not-found.tsx              → Unknown job, or another user's
 │   └── api/
 │       ├── agent/
 │       │   ├── find/route.ts              → Trigger Adzuna job discovery
@@ -87,6 +88,7 @@
 │   │   ├── Navbar.tsx                 → Homepage navbar
 │   │   ├── AppNavbar.tsx              → Navbar on app pages
 │   │   ├── AppNavLinks.tsx
+│   │   ├── AccountNavbar.tsx          → Header on the job details page
 │   │   └── Footer.tsx
 │   ├── homepage/
 │   │   ├── Hero.tsx
@@ -110,10 +112,12 @@
 │   │   └── ...                        → Form section, field and tag input components
 │   ├── find-jobs/
 │   │   ├── SearchControls.tsx
+│   │   ├── AdzunaCredit.tsx
 │   │   ├── JobsTable.tsx
 │   │   ├── JobFilters.tsx
 │   │   └── JobsPagination.tsx
 │   └── job-details/
+│       ├── BackToJobs.tsx
 │       ├── JobInfo.tsx
 │       ├── MatchScore.tsx
 │       ├── JobDescription.tsx
@@ -181,6 +185,8 @@ User filters, sorts or changes page
 The address changes (?q=&match=&sort=&page=)
         ↓
 app/find-jobs/page.tsx queries that page of jobs from Supabase
+        ↓
+A job's address keeps the same parameters, for Back to Jobs
 ```
 
 ### Agent Operations (API Routes)
