@@ -10,6 +10,8 @@
 Fill in your profile once. JobPilot finds jobs, scores each one against your skills,
 and researches the company before you apply.
 
+**Live app: [job-pilot-woad-pi.vercel.app](https://job-pilot-woad-pi.vercel.app)**
+
 ![Built with Claude Code](https://img.shields.io/badge/Built%20with-Claude%20Code-D97757)
 ![Next.js 16](https://img.shields.io/badge/Next.js-16-000000?logo=nextdotjs)
 ![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178C6?logo=typescript&logoColor=white)
@@ -244,7 +246,9 @@ context/      The nine planning files and the design templates
 
 ## Status and known limits
 
-All 17 planned features are built. It is **not ready for real users yet**:
+All 17 planned features are built, and the app is deployed on Vercel at
+[job-pilot-woad-pi.vercel.app](https://job-pilot-woad-pi.vercel.app). It is **not ready for real users
+yet**:
 
 - Several features were verified against local stand-ins and have not been tried on a hosted
   project. The dashboard charts have not run a real PostHog query.
