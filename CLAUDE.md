@@ -139,8 +139,8 @@ traps that would cost time to rediscover. Edit or delete entries that are no lon
 
 - 2026-12-28: live at https://job-pilot-woad-pi.vercel.app (project `job-pilot`, Hobby plan, Node
   26.x). The CLI is signed in; it is not installed globally, so use `npx vercel@69.10.0`.
-- Connected to GitHub: merging to `main` deploys production, and pushes to `dev` build previews. No
-  Git-triggered deployment has run yet.
+- Connected to GitHub: merging to `main` deploys production, and pushes to `dev` build previews
+  (both seen working on pull request 12).
 - The 10 variables in `code-standards.md` are set for production. Preview has only the two public
   Supabase ones, so it builds (without them `/login` fails to prerender); AI, search and PostHog do not
   work there, and sign-in returns to the live site.
