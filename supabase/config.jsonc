@@ -5,8 +5,11 @@
   "project_id": "job-pilot",
   "auth": {
     "enabled": true,
-    "site_url": "http://localhost:3000",
-    "additional_redirect_urls": ["http://localhost:3000/callback"],
+    "site_url": "https://job-pilot-woad-pi.vercel.app",
+    "additional_redirect_urls": [
+      "https://job-pilot-woad-pi.vercel.app/callback",
+      "http://localhost:3000/callback"
+    ],
     "external": {
       "google": {
         "enabled": true,

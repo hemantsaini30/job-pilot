@@ -135,6 +135,19 @@ traps that would cost time to rediscover. Edit or delete entries that are no lon
 - `next dev` refuses `node --env-file`. To give a copy of the project the real keys, call
   `process.loadEnvFile(path)` in a small script and spawn `next dev` from it.
 
+## Deployment: Vercel
+
+- 2026-12-28: live at https://job-pilot-woad-pi.vercel.app (project `job-pilot`, Hobby plan, Node
+  26.x). The CLI is signed in; it is not installed globally, so use `npx vercel@69.10.0`.
+- Connected to GitHub: merging to `main` deploys production, and pushes to `dev` build previews. No
+  Git-triggered deployment has run yet.
+- The 10 variables in `code-standards.md` are set for production. Preview has only the two public
+  Supabase ones, so it builds (without them `/login` fails to prerender); AI, search and PostHog do not
+  work there, and sign-in returns to the live site.
+- `vercel link` writes a `.env.local`, so never run it inside the repo.
+- Supabase `site_url` is the live address, with the live and localhost `/callback` URLs allowed
+  (`supabase/config.jsonc`, pushed 2026-12-28). Real sign-in on the live site is unconfirmed.
+
 ## Check before relying on
 
 - The dashboard charts need `POSTHOG_PERSONAL_API_KEY` in `.env.local`. Without it they say they
@@ -183,7 +196,7 @@ traps that would cost time to rediscover. Edit or delete entries that are no lon
 - CLI 3 targets the local stack unless `--remote` is passed. `db push --remote` also needs `--yes`.
 - To test a migration first, apply it to a throwaway `postgres:16` container (already pulled) with
   stand-ins for `auth` and `storage`.
-- 2026-12-25: Google and GitHub providers turned on (redirect `http://localhost:3000/callback`).
+- 2026-12-25: Google and GitHub providers turned on (redirect URLs: see Deployment).
   Secrets are in the git-ignored `.env`. `supabase/config.jsonc` declares only
   the settings we own, so don't replace it with the `supabase init` default before a push.
 - The user decided to stay on Supabase Auth, not Clerk, on the suggestion given.
